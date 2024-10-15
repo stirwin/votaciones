@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Actividad extends Model
 {
@@ -11,7 +12,12 @@ class Actividad extends Model
 
     protected $table = 'actividades';
 
-    protected $fillable = ['ciclo'];
+    protected $fillable = [
+        'nombre',
+        'descripcion',
+        'ciclo',
+        'responsables'
+    ];
 
     const CICLOS = [
         'PLANEAR',
@@ -21,4 +27,8 @@ class Actividad extends Model
         'OTRO'
     ];
 
+    public function cronogramas(): HasMany
+    {
+        return $this->hasMany(Cronograma::class);
+    }
 }

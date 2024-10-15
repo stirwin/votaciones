@@ -18,6 +18,8 @@ return new class extends Migration
             $table->enum('semestre', Cronograma_semestre::SEMESTRES);
             $table->boolean('realizado');
             $table->timestamps();
+
+            $table->foreign('cronograma_id')->references('id')->on('cronogramas')->onDelete('cascade');
         });
     }
 

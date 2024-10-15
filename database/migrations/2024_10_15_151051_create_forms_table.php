@@ -18,7 +18,7 @@ return new class extends Migration
             $table->boolean('published')->default(false);
             $table->string('name');
             $table->text('description')->default('');
-            $table->json('content')->default('[]');
+            $table->text('content')->default('');
             $table->integer('visits')->default(0);
             $table->integer('submissions')->default(0);
             $table->uuid('share_url')->unique();
