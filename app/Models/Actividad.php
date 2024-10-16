@@ -30,5 +30,4 @@ class Actividad extends Model
     public function cronogramas(): HasMany
     {
         return $this->hasMany(Cronograma::class);
-    }
-}
+    }}

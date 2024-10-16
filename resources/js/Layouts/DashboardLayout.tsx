@@ -1,12 +1,18 @@
 import ApplicationLogo from '@/components/ApplicationLogo';
 import { Link, usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { ReactNode, useState } from 'react';
 import MainNav from '@/components/dashboard/MainNav'; // Importa tus componentes
 import { Alerts } from '@/components/Alerts';
 import Search from '@/components/dashboard/Search';
 import UserNav from '@/components/dashboard/UserNav';
 
-export default function DashboardLayout({ header, children }) {
+interface Props {
+    header?: ReactNode;
+    children?: ReactNode;
+}
+
+
+export default function DashboardLayout({ header, children }: Props) {
     const user = usePage().props.auth.user;
 
     return (

@@ -1,10 +1,7 @@
 import React from 'react';
 import DashboardLayout from '@/Layouts/DashboardLayout';
 import { Head, Link } from '@inertiajs/react';
-//import Actuar from '@/Components/cicloPHVA/Actuar';
-//import Hacer from '@/Components/cicloPHVA/Hacer';
-//import Planear from '@/Components/cicloPHVA/Planear';
-//import Verificar from '@/Components/cicloPHVA/Verificar';
+
 //import Cronograma from '@/Components/dashboard/Cronograma';
 //import Progress from '@/Components/card_estadisticas/Progress';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,9 +12,21 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Notifications } from '@/components/dashboard/Notifications';
 import FadeInSection from '@/components/fade-in-section';
 import Progress from '@/components/card_estadisticas/Progress';
+import Planear from '@/components/cicloPHVA/planear';
+import { Actividad } from '@/types/types';
+import Hacer from '@/components/cicloPHVA/hacer';
+import Actuar from '@/components/cicloPHVA/actuar';
+import Verificar from '@/components/cicloPHVA/verificar';
 //import Documentacion from '@/Components/documentacion/Documentacion';
 
-export default function Dashboard() {
+
+interface PlanearProps {
+    actividadesPlanear: Actividad[];
+    actividadesVerificar: Actividad[];
+}
+
+
+export default function Dashboard({ actividadesPlanear, actividadesVerificar }: PlanearProps) {
     return (
         <DashboardLayout
             header={
@@ -62,7 +71,10 @@ export default function Dashboard() {
                                                 <div className="flex flex-col justify-center items-center">
                                                     <div className="flex justify-center mb-4">
                                                         <div className="grid grid-cols-2 gap-4">
-                                                            <a href=""></a><a href=""></a><a href=""></a>
+                                                        <Planear actividadesPlanear={actividadesPlanear}/>
+                                                         <Hacer />
+                                                         <Actuar/>
+                                                         <Verificar actividadesVerificar={actividadesVerificar}  />
                                                         </div>
                                                     </div>
                                                     <div className="bg-[#E5ECF6] flex justify-center items-center gap-2 py-2 rounded-md w-1/2">
