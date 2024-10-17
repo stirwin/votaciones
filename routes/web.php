@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\CicloPHVAController;
+use App\Http\Controllers\CronogramasController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -23,9 +25,12 @@ Route::get('/dashboard', function () {
 //CICLO PHVA
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 Route::get('/dashboard/ciclophva/hacer', [CicloPHVAController::class, 'hacer'])
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth'])
     ->name('ciclophva.hacer');
 
+Route::get('/dashboard/cronograma', [CronogramasController::class, 'index'])
+    ->middleware(['auth'])
+    ->name('cronogramas.index');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -33,5 +38,9 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+// rutas para los componentes dinamicos
+Route::middleware(['web', 'auth'])->prefix('api')->group(function () {
+    Route::get('/dashboard/cronograma/{cronograma}', [CronogramasController::class, 'show']);
+});
 
 require __DIR__.'/auth.php';

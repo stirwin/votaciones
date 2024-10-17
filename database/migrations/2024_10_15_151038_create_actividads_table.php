@@ -14,14 +14,11 @@ return new class extends Migration
     {
         Schema::create('actividades', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('user_id');
             $table->string('nombre');
             $table->text('descripcion');
             $table->enum('ciclo', Actividad::CICLOS);
             $table->string('responsables');
             $table->timestamps();
-
-            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
         });
     }
 

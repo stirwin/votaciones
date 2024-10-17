@@ -16,7 +16,8 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('cronograma_id');
             $table->enum('semestre', Cronograma_semestre::SEMESTRES);
-            $table->boolean('realizado');
+            $table->boolean('realizado')->default(false);
+            $table->string('archivo')->nullable();
             $table->timestamps();
 
             $table->foreign('cronograma_id')->references('id')->on('cronogramas')->onDelete('cascade');

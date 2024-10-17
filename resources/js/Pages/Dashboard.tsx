@@ -17,6 +17,8 @@ import { Actividad } from '@/types/types';
 import Hacer from '@/components/cicloPHVA/hacer';
 import Actuar from '@/components/cicloPHVA/actuar';
 import Verificar from '@/components/cicloPHVA/verificar';
+import Cronograma from '@/components/calendar/Cronograma';
+import { CalendarProvider } from '@/context/CalendarContext';
 //import Documentacion from '@/Components/documentacion/Documentacion';
 
 
@@ -53,16 +55,18 @@ export default function Dashboard({ actividadesPlanear, actividadesVerificar }: 
                             <TabsContent value="general" className="space-y-4">
                                 <Progress />
                                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-                                    <Card className="col-span-4 bg-white">
+                                    <Card className="col-span-1 lg:col-span-4 bg-white">
                                         <CardHeader>
                                             <CardTitle>Cronograma</CardTitle>
                                         </CardHeader>
                                         <CardContent className="grid grid-cols-1 md:grid-cols-7 gap-3">
                                             <Notifications className="col-span-1 md:col-span-3" />
-
+                                            <CalendarProvider>
+                                                <Cronograma className="col-span-1 md:col-span-4 bg-[#F7F9FB]" />
+                                            </CalendarProvider>
                                         </CardContent>
                                     </Card>
-                                    <Card className="col-span-3 bg-white">
+                                    <Card className="col-span-1 lg:col-span-3 bg-white">
                                         <CardHeader>
                                             <CardTitle>Ciclo PHVA</CardTitle>
                                         </CardHeader>
