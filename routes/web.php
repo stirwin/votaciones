@@ -25,6 +25,9 @@ Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard
 Route::get('/dashboard/ciclophva/hacer', [CicloPHVAController::class, 'hacer'])
     ->middleware(['auth', 'verified'])
     ->name('ciclophva.hacer');
+    Route::get('/dashboard/ciclophva/actuar', [CicloPHVAController::class, 'actuar'])
+    ->middleware(['auth', 'verified'])
+    ->name('ciclophva.actuar');
 
 
 Route::middleware('auth')->group(function () {

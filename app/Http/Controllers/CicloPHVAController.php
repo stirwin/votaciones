@@ -18,4 +18,15 @@ class CicloPHVAController extends Controller
             'actividadesHacer' => $actividadesHacer,
         ]);
     }
+
+    public function actuar()
+    {
+        // Obtener todas las actividades del ciclo "HACER"
+        $actividadesActuar = Actividad::where('ciclo', 'ACTUAR')->get();
+
+        // Renderizar la vista de Inertia con las actividades de "Hacer"
+        return Inertia::render('CicloPHVA/Actuar', [
+            'actividadesActuar' => $actividadesActuar,
+        ]);
+    }
 }
