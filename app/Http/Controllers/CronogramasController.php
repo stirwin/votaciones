@@ -39,41 +39,53 @@ class CronogramasController extends Controller
      */
     public function show(Cronograma $cronograma)
     {
-        // $cronogramas = Cronograma::where('id', $cronograma)
-        //     ->with('actividades')
-        //     ->get()
-        //     ->map(function ($cronograma) {
-        //         return [
-        //             'id' => (string) $cronograma->id,
-        //             'nombre' => $cronograma->actividad->title,
-        //             'description' => $cronograma->actividad->description,
-        //             'cicloPHVA' => $cronograma->actividad->cicloPHVA,
-        //             'fecha_inicio' => $cronograma->fecha_inicio->toDateString(),
-        //             'fecha_fin' => $cronograma->fecha_fin->toDateString(),
-        //         ];
-        //     });
+        $cronograma = Cronograma::with('actividades')->find($cronograma->id);
 
-        // return response()->json($cronogramas);
+        if (!$cronograma) {
+            return response()->json(['message' => 'Cronograma not found'], 404);
+        }
+
+        // Asumimos que solo hay una actividad por cronograma para simplificar
+        $actividad = $cronograma->actividades->first();
+
+        if (!$actividad) {
+            return response()->json(['message' => 'Actividad not found'], 404);
+        }
+
+        $formattedCronograma = [
+            'id' => (string) $cronograma->id,
+            'nombre' => $actividad->nombre,
+            'description' => $actividad->descripcion,
+            'cicloPHVA' => $actividad->ciclo,
+            'fecha_inicio' => $cronograma->fecha_inicio,
+            'fecha_fin' => $cronograma->fecha_fin,
+        ];
+
+        return response()->json($formattedCronograma);
     }
 
     /**
      * Show all the resources.
      */
-    public function showAll() {
-        // $cronogramas = Cronograma::with('actividades')
-        //     ->get()
-        //     ->map(function ($cronograma) {
-        //         return [
-        //             'id' => (string) $cronograma->id,
-        //             'nombre' => $cronograma->actividades,
-        //             'description' => $cronograma->actividad->description,
-        //             'cicloPHVA' => $cronograma->actividad->cicloPHVA,
-        //             'fecha_inicio' => $cronograma->fecha_inicio->toDateString(),
-        //             'fecha_fin' => $cronograma->fecha_fin->toDateString(),
-        //         ];
-        //     });
+    public function showAll()
+    {
+        $cronogramas = Cronograma::with(['actividades' => function ($query) {
+            $query->orderBy('created_at', 'desc');
+        }])->get();
 
-        // return response()->json($cronogramas);
+        $formattedCronogramas = $cronogramas->map(function ($cronograma) {
+            $lastActivity = $cronograma->actividades->first();
+
+            return [
+                'id' => (string) $cronograma->id,
+                'title' => $lastActivity ? $lastActivity->nombre : null,
+                'description' => $lastActivity ? $lastActivity->descripcion : null,
+                'fecha_inicio' => $cronograma->fecha_inicio,
+                'fecha_fin' => $cronograma->fecha_fin,
+            ];
+        });
+
+        return response()->json($formattedCronogramas);
     }
 
     /**

@@ -40,7 +40,8 @@ Route::middleware('auth')->group(function () {
 
 // rutas para los componentes dinamicos
 Route::middleware(['web', 'auth'])->prefix('api')->group(function () {
-    Route::get('/dashboard/cronograma/{cronograma}', [CronogramasController::class, 'show']);
+    Route::get('/cronograma/{cronograma}', [CronogramasController::class, 'show']);
+    Route::get('/cronograma', [CronogramasController::class, 'showAll']);
 });
 
 require __DIR__.'/auth.php';
