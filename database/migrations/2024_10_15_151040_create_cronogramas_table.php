@@ -13,15 +13,8 @@ return new class extends Migration
     {
         Schema::create('cronogramas', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre');
-            $table->text('descripcion');
-            $table->unsignedBigInteger('actividad_id');
-            $table->string('archivo');
             $table->date('fecha_inicio');
             $table->date('fecha_fin');
-
-
-            $table->foreign('actividad_id')->references('id')->on('actividades')->onDelete('cascade');
             $table->timestamps();
         });
     }

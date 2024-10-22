@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Actividad extends Model
@@ -29,22 +30,22 @@ class Actividad extends Model
     ];
 
     /**
-     * Get all of the cronogramas for the Actividad
+     * The usuarios that belong to the Actividad
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
      */
-    public function cronogramas(): HasMany
+    public function responsables(): BelongsToMany
     {
-        return $this->hasMany(Cronograma::class);
+        return $this->belongsToMany(User::class, 'actividad_responsable', 'actividad_id', 'user_id');
     }
 
     /**
-     * Get the user that owns the Actividad
+     * The cronogramas that belong to the Actividad
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
      */
-    public function user(): BelongsTo
+    public function cronogramas(): BelongsToMany
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsToMany(Cronograma::class, 'detalle_cronograma', 'actividad_id', 'cronograma_id');
     }
 }
