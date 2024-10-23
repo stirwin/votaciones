@@ -12,16 +12,6 @@ class Cronograma extends Model
     use HasFactory;
 
     /**
-     * Get the semestres that owns the Cronograma
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
-     */
-    public function semestres(): BelongsTo
-    {
-        return $this->belongsTo(Cronograma_semestre::class);
-    }
-
-    /**
      * The actividades that belong to the Cronograma
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany

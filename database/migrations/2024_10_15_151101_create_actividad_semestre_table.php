@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Cronograma_semestre;
+use App\Models\Actividad_semestre;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -12,15 +12,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('cronograma_semestres', function (Blueprint $table) {
+        Schema::create('actividad_semestre', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('cronograma_id');
-            $table->enum('semestre', Cronograma_semestre::SEMESTRES);
+            $table->unsignedBigInteger('actividad_id');
+            $table->enum('semestre', Actividad_semestre::SEMESTRES);
             $table->boolean('realizado')->default(false);
             $table->string('archivo')->nullable();
             $table->timestamps();
 
-            $table->foreign('cronograma_id')->references('id')->on('cronogramas')->onDelete('cascade');
+            $table->foreign('actividad_id')->references('id')->on('actividades')->onDelete('cascade');
         });
     }
 
@@ -29,6 +29,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('cronograma_semestres');
+        Schema::dropIfExists('actividad_semestres');
     }
 };

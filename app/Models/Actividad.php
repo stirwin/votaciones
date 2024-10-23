@@ -30,6 +30,16 @@ class Actividad extends Model
     ];
 
     /**
+     * Get the semestres that owns the Actividades
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function semestres(): BelongsTo
+    {
+        return $this->belongsTo(Actividad_semestre::class);
+    }
+
+    /**
      * The usuarios that belong to the Actividad
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany

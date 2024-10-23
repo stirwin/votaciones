@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Cronograma_semestre extends Model
+class Actividad_semestre extends Model
 {
     use HasFactory;
 
@@ -24,13 +24,13 @@ class Cronograma_semestre extends Model
     ];
 
     /**
-     * Get all of the cronogramas for the semestre
+     * Get all of the actividades for the semestre
      *
      * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
-    public function cronogramas(): HasMany
+    public function actividades(): HasMany
     {
-        return $this->hasMany(Cronograma::class);
+        return $this->hasMany(Actividad::class);
     }
 
 }
