@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\ActividadesController;
+use App\Http\Controllers\ActividadSemestreController;
 use App\Http\Controllers\CicloPHVAController;
 use App\Http\Controllers\CronogramasController;
 use App\Http\Controllers\DashboardController;
@@ -51,6 +53,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Hacer
     Route::get('/dashboard/ciclophva/hacer', [CicloPHVAController::class, 'hacer'])
         ->name('ciclophva.hacer');
+    Route::get('/dashboard/ciclophva/hacer/{id}', [CicloPHVAController::class, 'mostrarActividadHacer'])
+        ->name('ciclophva.hacer.id');
 
     // Actuar
     Route::get('/dashboard/ciclophva/actuar', [CicloPHVAController::class, 'actuar'])
@@ -64,6 +68,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/dashboard/cronograma', [CronogramasController::class, 'index'])
         ->name('cronogramas.index');
+
+        Route::get('/cronogramas/all', [CronogramasController::class, 'showAll']);
+        Route::get('/cronogramas/{cronograma}', [CronogramasController::class, 'show']);
+        Route::get('/actividades/byCiclo/{ciclo}', [ActividadesController::class, 'getByCiclo'])->name('actividades.byCiclo');
+
+Route::post('/api/cronograma', [CronogramasController::class, 'store'])->name('api.cronograma.store');
 
     /*
     |--------------------------------------------------------------------------
@@ -110,13 +120,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('roles', RoleController::class)->except(['show']);
 
         // Gestión de usuarios
-         // Gestión de usuarios
-    Route::get('users', [UserController::class, 'index'])->name('users.index');
-    Route::post('users', [UserController::class, 'store'])->name('users.store');
-    Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
-    Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
-    Route::post('users/{user}/assign-role', [UserController::class, 'assignRole'])->name('users.assignRole');
-
+        // Gestión de usuarios
+        Route::get('users', [UserController::class, 'index'])->name('users.index');
+        Route::post('users', [UserController::class, 'store'])->name('users.store');
+        Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+        Route::post('users/{user}/assign-role', [UserController::class, 'assignRole'])->name('users.assignRole');
     });
 });
 
@@ -129,4 +138,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
 |
 */
 
-require __DIR__.'/auth.php';
+/*
+|--------------------------------------------------------------------------
+| Rutas de ACTIVIDADES SEMESTRE
+|--------------------------------------------------------------------------
+|
+| Aquí se incluyen las rutas de autenticación generadas por Laravel Breeze.
+|
+*/
+
+Route::post('/api/actividad-semestre/update', [ActividadSemestreController::class, 'apiUpdate'])
+    ->name('actividad_semestre.update')
+    ->middleware('auth');
+
+   
+
+require __DIR__ . '/auth.php';

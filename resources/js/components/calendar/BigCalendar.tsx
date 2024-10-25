@@ -6,13 +6,15 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCalendar } from '@/context/CalendarContext'
 import { getMonth } from '@/lib/calendar_utils'
 import Month from './Month'
+import EventsModal from './EventsModal'
+import ShowEvents from './ShowEvents'
 
 export default function BigCalendar() {
 
     const { showEventModal, showDetailsModal } = useCalendar();
 
+    const { monthIndex, setMonthIndex, savedEvents } = useCalendar();
     const [currentMonth, setCurrentMonth] = useState(getMonth());
-    const { monthIndex, setMonthIndex } = useCalendar();
 
     useEffect(() => {
         setCurrentMonth(getMonth(monthIndex));
@@ -51,14 +53,14 @@ export default function BigCalendar() {
                     {/* <div className='flex justify-end mt-6 ml-5'>
                         <ExcelDownloader />
                     </div> */}
-                    <Month Month={currentMonth} />
+                      <Month Month={currentMonth} events={savedEvents} />
 
 
 
                 </CardContent>
             </Card>
-            {/* {showEventModal && <EventsModal />} */}
-            {/* {showDetailsModal && <ShowEvents /> */}
+            {showEventModal && <EventsModal />}
+            {showDetailsModal && <ShowEvents />}
         </>
     )
 }

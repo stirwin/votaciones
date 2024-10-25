@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\ActividadSemestre;
 
 class Actividad extends Model
 {
@@ -29,21 +30,20 @@ class Actividad extends Model
         'OTRO'
     ];
 
-    /**
-     * Get the semestres that owns the Actividades
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
-     */
-    public function semestres(): BelongsTo
-    {
-        return $this->belongsTo(Actividad_semestre::class);
-    }
+     // Relación con ActividadSemestre
+     public function actividadSemestres()
+     {
+         return $this->hasMany(ActividadSemestre::class, 'actividad_id');
+     }
+ 
+     // Relación para obtener el progreso del usuario actual
+     public function progresoUsuario()
+     {
+         return $this->hasOne(ActividadSemestre::class, 'actividad_id')
+                     ->where('user_id', auth()->id());
+     }
 
-    /**
-     * The usuarios that belong to the Actividad
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
-     */
+  
     public function responsables(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'actividad_responsable', 'actividad_id', 'user_id');

@@ -26,10 +26,11 @@ import Documentacion from '@/components/documentacion/documentacion';
 interface PlanearProps {
     actividadesPlanear: Actividad[];
     actividadesVerificar: Actividad[];
+    progreso: { [key: string]: number };
 }
 
 
-export default function Dashboard({ actividadesPlanear, actividadesVerificar }: PlanearProps) {
+export default function Dashboard({ actividadesPlanear, actividadesVerificar,progreso }: PlanearProps) {
     return (
         <DashboardLayout
             header={
@@ -54,7 +55,7 @@ export default function Dashboard({ actividadesPlanear, actividadesVerificar }: 
 
                             {/* General */}
                             <TabsContent value="general" className="space-y-4">
-                                <Progress />
+                                <Progress   progreso={progreso}/>
                                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
                                     <Card className="col-span-1 lg:col-span-4 bg-white">
                                         <CardHeader>

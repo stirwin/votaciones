@@ -1,17 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Card, CardContent } from '../ui/card';
 import { ArrowBigRightDash, AudioLines, Play, ZoomIn } from 'lucide-react';
 
-export default function Progress() {
-    const [progressData, setProgressData] = useState({
-        PLANEAR: { completionRate: 45 },
-        HACER: { completionRate: 65 },
-        VERIFICAR: { completionRate: 80 },
-        ACTUAR: { completionRate: 55 }
-    });
-
+export default function Progress({ progreso }) {
     return (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {/* Planear */}
             <Card>
                 <CardContent className='flex px-6 py-3'>
                     <div className='w-5/6'>
@@ -19,15 +13,16 @@ export default function Progress() {
                             <ArrowBigRightDash className="h-6 w-6" />
                         </div>
                         <h1 className="text-muted-foreground">Planear</h1>
-                        <p className="text-lg font-semibold">{progressData.PLANEAR.completionRate.toFixed(2) + "%"}</p>
+                        <p className="text-lg font-semibold">{progreso.PLANEAR.toFixed(2) + "%"}</p>
                         <AudioLines className='h-4 w-4 text-red-300' />
                     </div>
                     <div>
-                        <ProgressBar progress={progressData.PLANEAR.completionRate} color="#FCB3AD" />
+                        <ProgressBar progress={progreso.PLANEAR} color="#FCB3AD" />
                     </div>
                 </CardContent>
             </Card>
-            {/*Hacer*/}
+
+            {/* Hacer */}
             <Card>
                 <CardContent className='flex px-6 py-3'>
                     <div className='w-5/6'>
@@ -35,15 +30,16 @@ export default function Progress() {
                             <ZoomIn className="h-6 w-6" />
                         </div>
                         <h1 className="text-muted-foreground">Hacer</h1>
-                        <p className="text-lg font-semibold">{progressData.HACER.completionRate.toFixed(2) + "%"}</p>
+                        <p className="text-lg font-semibold">{progreso.HACER.toFixed(2) + "%"}</p>
                         <AudioLines className='h-4 w-4 text-red-300' />
                     </div>
                     <div>
-                        <ProgressBar progress={progressData.HACER.completionRate} color="#C6C7F8" />
+                        <ProgressBar progress={progreso.HACER} color="#C6C7F8" />
                     </div>
                 </CardContent>
             </Card>
-            {/*Verificar*/}
+
+            {/* Verificar */}
             <Card>
                 <CardContent className='flex px-6 py-3'>
                     <div className='w-5/6'>
@@ -51,15 +47,16 @@ export default function Progress() {
                             <Play className="h-6 w-6" />
                         </div>
                         <h1 className="text-muted-foreground">Verificar</h1>
-                        <p className="text-lg font-semibold">{progressData.VERIFICAR.completionRate.toFixed(2) + "%"}</p>
+                        <p className="text-lg font-semibold">{progreso.VERIFICAR.toFixed(2) + "%"}</p>
                         <AudioLines className='h-4 w-4 text-red-300' />
                     </div>
                     <div>
-                        <ProgressBar progress={progressData.VERIFICAR.completionRate} color="#C9DCF2" />
+                        <ProgressBar progress={progreso.VERIFICAR} color="#C9DCF2" />
                     </div>
                 </CardContent>
             </Card>
-            {/*Actuar*/}
+
+            {/* Actuar */}
             <Card>
                 <CardContent className='flex px-6 py-3'>
                     <div className='w-5/6'>
@@ -67,11 +64,11 @@ export default function Progress() {
                             <ArrowBigRightDash className="h-6 w-6" />
                         </div>
                         <h1 className="text-muted-foreground">Actuar</h1>
-                        <p className="text-lg font-semibold">{progressData.ACTUAR.completionRate.toFixed(2) + "%"}</p>
+                        <p className="text-lg font-semibold">{progreso.ACTUAR.toFixed(2) + "%"}</p>
                         <AudioLines className='h-4 w-4 text-red-300' />
                     </div>
                     <div>
-                        <ProgressBar progress={progressData.ACTUAR.completionRate} color="#CFF7D3" />
+                        <ProgressBar progress={progreso.ACTUAR} color="#CFF7D3" />
                     </div>
                 </CardContent>
             </Card>

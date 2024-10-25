@@ -47,6 +47,12 @@ class ActividadesController extends Controller
     {
         //
     }
+    public function getByCiclo($ciclo)
+{
+    $actividades = Actividad::where('ciclo', $ciclo)->get(['id', 'nombre']);
+    return response()->json(['actividades' => $actividades]);
+}
+
 
     /**
      * Update the specified resource in storage.

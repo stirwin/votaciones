@@ -5,7 +5,7 @@ import MainNav from '@/components/dashboard/MainNav'; // Importa tus componentes
 import { Alerts } from '@/components/Alerts';
 import Search from '@/components/dashboard/Search';
 import UserNav from '@/components/dashboard/UserNav';
-
+import { Toaster } from 'react-hot-toast';
 interface Props {
     header?: ReactNode;
     children?: ReactNode;
@@ -39,6 +39,7 @@ export default function DashboardLayout({ header, children }: Props) {
           
 
             <main className="px-3">{children}</main>
+            <Toaster position="top-right" />
         </div>
     );
 }

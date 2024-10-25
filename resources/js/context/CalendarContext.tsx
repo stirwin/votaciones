@@ -1,6 +1,7 @@
 "use client";
 import React, { createContext, ReactNode, useContext, useEffect, useReducer, useState } from "react";
 import dayjs, { Dayjs } from 'dayjs';
+import axios from "axios";
 // import { getAllCronogramas } from "@/app/actions/cronogramas/route";
 
 interface EventCalendar {
@@ -34,7 +35,7 @@ interface CalendarContextType {
 
 const CalendarContext = createContext<CalendarContextType | undefined>(undefined);
 
-function savedEventsReducer(state: any, { type, payload }: { type: any; payload: any }) {
+function savedEventsReducer(state: EventCalendar[], { type, payload }: { type: string; payload: any }) {
   switch (type) {
     case "push":
       return [...state, payload];
@@ -44,6 +45,7 @@ function savedEventsReducer(state: any, { type, payload }: { type: any; payload:
       throw new Error("Action type not found");
   }
 }
+
 
 export const CalendarProvider = ({ children }: { children: ReactNode }) => {
   const [monthIndex, setMonthIndex] = useState(dayjs().month());
@@ -55,18 +57,18 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
   const [selectedEvent, setSelectedEvent] = useState<EventCalendar | null>(null);
   const [selectedActividad, setSelectedActividad] = useState<any>(null); // Nuevo estado para la actividad seleccionada
 
-//   useEffect(() => {
-//     const loadCronogramas = async () => {
-//       try {
-//         const cronogramas = await getAllCronogramas();
-//         dispatchCalEvent({ type: "set", payload: cronogramas });
-//       } catch (error) {
-//         console.error('Error fetching cronogramas:', error);
-
-//       }
-//     }
-//     loadCronogramas();
-//   }, []);
+  useEffect(() => {
+    const loadCronogramas = async () => {
+      try {
+        const response = await axios.get('/cronogramas/all'); // Asegúrate de que esta ruta existe
+        const cronogramas = response.data;
+        dispatchCalEvent({ type: "set", payload: cronogramas });
+      } catch (error) {
+        console.error('Error fetching cronogramas:', error);
+      }
+    };
+    loadCronogramas();
+  }, []);
 
   return (
     <CalendarContext.Provider value={{

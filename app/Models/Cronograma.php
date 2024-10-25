@@ -2,22 +2,25 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Cronograma extends Model
 {
-    use HasFactory;
+    protected $table = 'cronogramas';
 
-    /**
-     * The actividades that belong to the Cronograma
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
-     */
-    public function actividades(): BelongsToMany
+    protected $fillable = [
+        'fecha_inicio',
+        'fecha_fin',
+        'user_id',
+    ];
+
+    public function actividades()
     {
         return $this->belongsToMany(Actividad::class, 'detalle_cronograma', 'cronograma_id', 'actividad_id');
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 }
