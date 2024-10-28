@@ -1,94 +1,118 @@
-"use server"
-import { Button } from "@/components/ui/button";
+// resources/js/components/Alerts.jsx
+
+import React, { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { BellPlus } from "lucide";
+} from '@/components/ui/dropdown-menu';
+import { BellPlus, CalendarClock } from 'lucide-react';
+import axios from 'axios';
+import moment from 'moment';
 
+export default function Alerts() {
+  const [cycleInfo, setCycleInfo] = useState(null);
 
+  useEffect(() => {
+    const fetchCycleInfo = async () => {
+      try {
+        const response = await axios.get('/api/cycle-info');
+        setCycleInfo(response.data);
+      } catch (error) {
+        console.error('Error fetching cycle info:', error);
+      }
+    };
 
-interface actividad {
-  id: number;
-  nombre: string;
-  descripcion: string | null;
-  ciclo: ciclo;
-  responsables: string | null;
-  archivo: string | null;
-  cronograma_id: number | null;
-}
+    fetchCycleInfo();
+  }, []);
 
-interface cronograma {
-  actividad: actividad | null;
-  id: number;
-  nombre: string | null;
-  descripcion: string | null;
-  fecha_inicio: Date | null;
-  fecha_fin: Date | null;
-}
+  if (!cycleInfo) {
+    return null; // Puedes reemplazar esto con un indicador de carga si lo deseas
+  }
 
-export async function Alerts() {
-  // Obtén los cronogramas próximos a vencer desde el servidor
-  const today = new Date();
-
-  const cronogramas = await prisma.cronograma.findMany({
-        where: {
-            fecha_fin: {
-                gte: today,
-            },
-        },
-        include: {
-            actividad: true,
-        },
-        orderBy: {
-            fecha_fin: "asc",
-        },
-        take: 5, // Limita la cantidad de cronogramas a 5
-    });
-
-  // Filtrar los cronogramas que tienen una fecha de fin válida (no nula)
-   const validCronogramas = cronogramas.filter(cronograma => cronograma.fecha_fin !== null);
-
-   // Ordena los cronogramas por fecha de vencimiento y limita a 5
-   const sortedCronogramas = validCronogramas
-     .sort((a, b) => {
-       const dateA = new Date(a.fecha_fin as Date).getTime();
-       const dateB = new Date(b.fecha_fin as Date).getTime();
-       return dateA - dateB;
-     })
-     .slice(0, 5);
+  const { currentCycle, nextCycle, currentCycleActivities, nextCycleActivities } = cycleInfo;
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size={"icon"} className="text-muted-foreground">
-          <BellPlus />
+        <Button variant="outline" size="icon" className="text-muted-foreground">
+          <CalendarClock />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-56">
-        <DropdownMenuLabel>Cronogramas Próximos a Vencer</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        {sortedCronogramas.length > 0 ? (
-          sortedCronogramas.map((cronograma) => (
-            <DropdownMenuItem key={cronograma.id}>
-              <div className="mb-2">
-                <p className="font-medium">{cronograma.actividad?.nombre || cronograma.nombre}</p>
-                <p className="text-xs text-muted-foreground">
-                
-                  Vence el: <span className="bg-red-100 text-red-800 text-xs font-medium me-2 px-1.5 py-0.5 rounded border border-red-400">{new Date(cronograma.fecha_fin as Date).toLocaleDateString()}</span>
-
-                </p>
+      <DropdownMenuContent className="w-80 p-4">
+        {/* Ciclo Actual */}
+        <div className="mb-4">
+          <DropdownMenuLabel className="text-lg font-semibold">Ciclo Actual</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          {currentCycle ? (
+            <div className="mt-2">
+              <p className="font-medium">{currentCycle.name}</p>
+              <p className="text-xs text-muted-foreground">
+                Desde: {moment(currentCycle.start).format('DD/MM/YYYY')} - Hasta: {moment(currentCycle.end).format('DD/MM/YYYY')}
+              </p>
+              {/* Barra de Progreso */}
+              <div className="mt-2">
+                <ProgressBar startDate={currentCycle.start} endDate={currentCycle.end} />
               </div>
-            </DropdownMenuItem>
-          ))
-        ) : (
-          <DropdownMenuItem disabled>No hay cronogramas próximos a vencer</DropdownMenuItem>
-        )}
+              <p className="mt-2 font-medium">Tus Actividades:</p>
+              {currentCycleActivities.length > 0 ? (
+                <ul className="list-disc list-inside text-sm">
+                  {currentCycleActivities.map((actividad) => (
+                    <li key={actividad.id}>{actividad.nombre}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-muted-foreground">No tienes actividades en este ciclo.</p>
+              )}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground mt-2">No hay un ciclo actual.</p>
+          )}
+        </div>
+        {/* Próximo Ciclo */}
+        <div>
+          <DropdownMenuLabel className="text-lg font-semibold">Próximo Ciclo</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          {nextCycle ? (
+            <div className="mt-2">
+              <p className="font-medium">{nextCycle.name}</p>
+              <p className="text-xs text-muted-foreground">
+                Desde: {moment(nextCycle.start).format('DD/MM/YYYY')} - Hasta: {moment(nextCycle.end).format('DD/MM/YYYY')}
+              </p>
+              <p className="mt-2 font-medium">Tus Actividades:</p>
+              {nextCycleActivities.length > 0 ? (
+                <ul className="list-disc list-inside text-sm">
+                  {nextCycleActivities.map((actividad) => (
+                    <li key={actividad.id}>{actividad.nombre}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-muted-foreground">No tienes actividades en el próximo ciclo.</p>
+              )}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground mt-2">No hay un próximo ciclo.</p>
+          )}
+        </div>
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+// Componente ProgressBar
+function ProgressBar({ startDate, endDate }) {
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+  const totalDuration = end - start;
+  const elapsed = Math.min(Math.max(new Date() - start, 0), totalDuration);
+  const progress = (elapsed / totalDuration) * 100;
+
+  return (
+    <div className="w-full bg-gray-200 rounded-full h-2.5">
+      <div className="bg-blue-600 h-2.5 rounded-full" style={{ width: `${progress}%` }}></div>
+    </div>
   );
 }

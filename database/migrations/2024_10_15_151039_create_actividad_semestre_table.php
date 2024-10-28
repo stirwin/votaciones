@@ -22,6 +22,7 @@ return new class extends Migration
             'Semestre VIII',
             'Semestre IX',
             'Semestre X',
+            'General',
         ];
 
         Schema::create('actividad_semestre', function (Blueprint $table) use ($semestres) {

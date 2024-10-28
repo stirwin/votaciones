@@ -8,6 +8,7 @@ import { getMonth } from '@/lib/calendar_utils'
 import Month from './Month'
 import EventsModal from './EventsModal'
 import ShowEvents from './ShowEvents'
+import ExcelDownloader from './excel-downloader'
 
 export default function BigCalendar() {
 
@@ -31,7 +32,7 @@ export default function BigCalendar() {
     function handleReset() {
         setMonthIndex(monthIndex === dayjs().month() ? monthIndex + Math.random() : dayjs().month())
     }
-
+    
     return (
         <>
             <Card className=" col-span-1 md:col-span-2 lg:col-span-5">
@@ -50,9 +51,9 @@ export default function BigCalendar() {
                 </CardHeader>
 
                 <CardContent>
-                    {/* <div className='flex justify-end mt-6 ml-5'>
+                   <div className='flex justify-end mt-6 ml-5'>
                         <ExcelDownloader />
-                    </div> */}
+                    </div> 
                       <Month Month={currentMonth} events={savedEvents} />
 
 

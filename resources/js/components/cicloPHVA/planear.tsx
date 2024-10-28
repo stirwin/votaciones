@@ -1,5 +1,3 @@
-// Planear.tsx
-
 import React, { useState } from 'react';
 import {
     Dialog,
@@ -25,14 +23,6 @@ export default function Planear({ actividadesPlanear }) {
     const [actividades, setActividades] = useState(actividadesPlanear);
 
     const handleCheckboxChange = async (actividadId, checked) => {
-        setActividades((prevActividades) =>
-            prevActividades.map((actividad) =>
-                actividad.id === actividadId
-                    ? { ...actividad, progresoUsuario: { realizado: checked } }
-                    : actividad
-            )
-        );
-
         try {
             const response = await axios.post('/api/actividad-semestre/update', {
                 actividad_id: actividadId,
@@ -40,6 +30,14 @@ export default function Planear({ actividadesPlanear }) {
             });
 
             if (response.data.success) {
+                // Actualizar el estado local solo después de una respuesta exitosa
+                setActividades((prevActividades) =>
+                    prevActividades.map((actividad) =>
+                        actividad.id === actividadId
+                            ? { ...actividad, progresoUsuario: { ...actividad.progresoUsuario, realizado: checked } }
+                            : actividad
+                    )
+                );
                 toast.success(response.data.message);
             } else {
                 throw new Error(response.data.message || 'Error en la actualización');
@@ -107,7 +105,6 @@ export default function Planear({ actividadesPlanear }) {
                                             <span className="text-xs text-gray-400">Sin fecha de fin</span>
                                         )}
                                     </CardFooter>
-
                                 </Card>
                             );
                         })}

@@ -3,100 +3,63 @@
 namespace App\Http\Controllers;
 
 use App\Models\Actividad;
-use Illuminate\Http\Request;
 use App\Models\ActividadSemestre;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ActividadSemestreController extends Controller
 {
-
     public function apiUpdate(Request $request)
     {
+        // Validación de los datos recibidos
         $request->validate([
             'actividad_id' => 'required|exists:actividades,id',
             'realizado' => 'required|boolean',
             'semestre' => 'nullable|string|max:20',
         ]);
 
-        $userId = auth()->id();
-        $actividadId = $request->actividad_id;
+        // Obtener el usuario actual y los datos de la solicitud
+        $userId = Auth::id();
+        $actividadId = $request->input('actividad_id');
+        $realizado = $request->input('realizado');
+        $semestre = $request->input('semestre');
 
-        // Obtener la actividad para verificar el ciclo
-        $actividad = Actividad::find($actividadId);
-        $semestre = $request->semestre;
+        // Buscar la actividad para determinar a qué ciclo pertenece
+        $actividad = Actividad::findOrFail($actividadId);
 
+        // Asociar la actividad al usuario en la tabla actividad_responsable si no está asociada
+        $actividad->responsables()->syncWithoutDetaching([$userId]);
 
+        // Si el ciclo es PLANEAR o VERIFICAR, creamos o actualizamos un único registro en actividad_semestre
+        if (in_array($actividad->ciclo, ['PLANEAR', 'VERIFICAR'])) {
+            // Asignar 'General' como valor para el semestre
+            $semestreGeneral = 'General';
 
+            $actividadSemestre = ActividadSemestre::firstOrCreate(
+                [
+                    'actividad_id' => $actividadId,
+                    'user_id' => $userId,
+                    'semestre' => $semestreGeneral, // Especificamos el semestre
+                ],
+                [
+                    'realizado' => $realizado,
+                ]
+            );
 
-        if ($actividad->ciclo == 'PLANEAR') {
-            // Para el ciclo PLANEAR, actualizar todos los semestres
-            $semestres = [
-                'Semestre I',
-                'Semestre II',
-                'Semestre III',
-                'Semestre IV',
-                'Semestre V',
-                'Semestre VI',
-                'Semestre VII',
-                'Semestre VIII',
-                'Semestre IX',
-                'Semestre X',
-            ];
-
-            foreach ($semestres as $semestre) {
-                // Buscar o crear el registro para cada semestre
-                $actividadSemestre = ActividadSemestre::firstOrCreate(
-                    [
-                        'actividad_id' => $actividadId,
-                        'user_id' => $userId,
-                        'semestre' => $semestre,
-                    ],
-                    [
-                        'realizado' => $request->realizado,
-                    ]
-                );
-
-                // Si ya existe, actualizar el estado de 'realizado'
-                if (!$actividadSemestre->wasRecentlyCreated) {
-                    $actividadSemestre->realizado = $request->realizado;
-                    $actividadSemestre->save();
-                }
+            if (!$actividadSemestre->wasRecentlyCreated) {
+                $actividadSemestre->realizado = $realizado;
+                $actividadSemestre->save();
             }
-        } elseif ($actividad->ciclo == 'VERIFICAR') {
-            // Para el ciclo VERIFICAR, actualizar todos los semestres
-            $semestres = [
-                'Semestre I',
-                'Semestre II',
-                'Semestre III',
-                'Semestre IV',
-                'Semestre V',
-                'Semestre VI',
-                'Semestre VII',
-                'Semestre VIII',
-                'Semestre IX',
-                'Semestre X',
-            ];
-
-            foreach ($semestres as $semestre) {
-                // Buscar o crear el registro para cada semestre
-                $actividadSemestre = ActividadSemestre::firstOrCreate(
-                    [
-                        'actividad_id' => $actividadId,
-                        'user_id' => $userId,
-                        'semestre' => $semestre,
-                    ],
-                    [
-                        'realizado' => $request->realizado,
-                    ]
-                );
-
-                // Si ya existe, actualizar el estado de 'realizado'
-                if (!$actividadSemestre->wasRecentlyCreated) {
-                    $actividadSemestre->realizado = $request->realizado;
-                    $actividadSemestre->save();
-                }
+        }
+        // Si el ciclo es HACER, creamos o actualizamos el registro específico para el semestre
+        elseif ($actividad->ciclo === 'HACER') {
+            if (!$semestre) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Para el ciclo HACER se requiere especificar un semestre.'
+                ], 422);
             }
-        } elseif ($actividad->ciclo == 'HACER') {
-            // Actualizar el semestre específico para el usuario
+
             ActividadSemestre::updateOrCreate(
                 [
                     'actividad_id' => $actividadId,
@@ -104,12 +67,19 @@ class ActividadSemestreController extends Controller
                     'semestre' => $semestre,
                 ],
                 [
-                    'realizado' => $request->realizado,
+                    'realizado' => $realizado,
                 ]
             );
         }
 
+        // Opcional: manejar el ciclo ACTUAR si es necesario
+        elseif ($actividad->ciclo === 'ACTUAR') {
+            // Lógica específica para ACTUAR si se requiere
+        }
 
-        return response()->json(['success' => true, 'message' => 'Actividad actualizada correctamente.']);
+        return response()->json([
+            'success' => true,
+            'message' => 'Actividad actualizada correctamente.'
+        ]);
     }
 }

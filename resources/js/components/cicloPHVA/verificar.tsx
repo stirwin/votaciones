@@ -24,33 +24,28 @@ export default function Verificar({ actividadesVerificar }) {
     const [actividades, setActividades] = useState(actividadesVerificar);
 
     const handleCheckboxChange = async (actividadId, checked) => {
-        const semestre = 'Semestre I'; // Ajusta según corresponda
-
-        // Actualizar el estado local
-        setActividades((prevActividades) =>
-            prevActividades.map((actividad) =>
-                actividad.id === actividadId
-                    ? { ...actividad, progresoUsuario: { realizado: checked } }
-                    : actividad
-            )
-        );
-
         try {
             const response = await axios.post('/api/actividad-semestre/update', {
-              actividad_id: actividadId,
-              realizado: checked,
+                actividad_id: actividadId,
+                realizado: checked,
             });
-        
+
             if (response.data.success) {
-              toast.success(response.data.message);
-              console.log('Actividad actualizada correctamente.');
+                // Actualizar el estado local solo después de una respuesta exitosa
+                setActividades((prevActividades) =>
+                    prevActividades.map((actividad) =>
+                        actividad.id === actividadId
+                            ? { ...actividad, progresoUsuario: { ...actividad.progresoUsuario, realizado: checked } }
+                            : actividad
+                    )
+                );
+                toast.success(response.data.message);
             } else {
-              throw new Error(response.data.message || 'Error en la actualización');
+                throw new Error(response.data.message || 'Error en la actualización');
             }
-          } catch (error) {
+        } catch (error) {
             toast.error('Error al actualizar la actividad.');
-            console.error('Error:', error);
-          }
+        }
     };
 
     return (

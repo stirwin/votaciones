@@ -58,4 +58,5 @@ class Actividad extends Model
     {
         return $this->belongsToMany(Cronograma::class, 'detalle_cronograma', 'actividad_id', 'cronograma_id');
     }
+    
 }

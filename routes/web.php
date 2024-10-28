@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ActividadesController;
 use App\Http\Controllers\ActividadSemestreController;
+use App\Http\Controllers\AlertsController;
 use App\Http\Controllers\CicloPHVAController;
 use App\Http\Controllers\CronogramasController;
 use App\Http\Controllers\DashboardController;
@@ -49,7 +50,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     | Ciclo PHVA
     |--------------------------------------------------------------------------
     */
-
+    Route::get('/actividades', [ActividadesController::class, 'index']);
     // Hacer
     Route::get('/dashboard/ciclophva/hacer', [CicloPHVAController::class, 'hacer'])
         ->name('ciclophva.hacer');
@@ -69,11 +70,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard/cronograma', [CronogramasController::class, 'index'])
         ->name('cronogramas.index');
 
-        Route::get('/cronogramas/all', [CronogramasController::class, 'showAll']);
-        Route::get('/cronogramas/{cronograma}', [CronogramasController::class, 'show']);
-        Route::get('/actividades/byCiclo/{ciclo}', [ActividadesController::class, 'getByCiclo'])->name('actividades.byCiclo');
-
-Route::post('/api/cronograma', [CronogramasController::class, 'store'])->name('api.cronograma.store');
+    Route::get('/cronogramas/all', [CronogramasController::class, 'showAll']);
+    Route::get('/cronogramas/{cronograma}', [CronogramasController::class, 'show']);
+    Route::get('/actividades/byCiclo/{ciclo}', [ActividadesController::class, 'getByCiclo'])->name('actividades.byCiclo');
 
     /*
     |--------------------------------------------------------------------------
@@ -96,10 +95,31 @@ Route::post('/api/cronograma', [CronogramasController::class, 'store'])->name('a
     |
     */
 
-    Route::prefix('api')->group(function () {
+    Route::middleware(['auth', 'verified'])->prefix('api')->group(function () {
+        // Ruta para obtener actividades filtradas por ciclo
+        Route::get('/actividades', [ActividadesController::class, 'index']);
+        Route::get('/actividades/byCiclo/{ciclo}', [ActividadesController::class, 'getByCiclo']);
+
+        // Rutas para cronogramas
+        Route::post('/cronograma', [CronogramasController::class, 'store'])->name('api.cronograma.store');
         Route::get('/cronograma/{cronograma}', [CronogramasController::class, 'show']);
         Route::get('/cronograma', [CronogramasController::class, 'showAll']);
+        //  Route::get('/cronogramas/export', [CronogramasController::class, 'export'])->name('api.cronogramas.export');
+        Route::get('/cronogramas/export', [CronogramasController::class, 'exportCronogramas']);
+        // Ruta para eliminar cronogramas
+        Route::delete('/cronogramas/{id}', [CronogramasController::class, 'destroy'])->name('api.cronogramas.destroy');
+        // Ruta para obtener las estadísticas del ciclo "Hacer" en cards
+        Route::get('/hacer/stats', [CicloPHVAController::class, 'getHacerStats']);
+        // Ruta para obtener las estadísticas de todos los ciclos
+        Route::get('/actuar/progress', [CicloPHVAController::class, 'getCycleProgress'])->name('api.actuar.progress');
+        // Ruta para obtener las estadísticas del ciclo "Hacer" semestres faltantes y realizados
+        Route::get('/hacer/progress', [CicloPHVAController::class, 'getHacerProgress'])->name('api.hacer.progress');
+        // Ruta para obtener las estadísticas de todas las actividades
+        Route::get('/actividades/realizadasPorCiclo', [CicloPHVAController::class, 'getActividadesRealizadasPorCiclo']);
+        Route::get('cronogramas/recent', [CronogramasController::class, 'getRecentActivities'])->name('cronogramas.recent');
+
     });
+
 
     /*
     |--------------------------------------------------------------------------
@@ -151,6 +171,9 @@ Route::post('/api/actividad-semestre/update', [ActividadSemestreController::clas
     ->name('actividad_semestre.update')
     ->middleware('auth');
 
-   
+Route::middleware(['auth'])->get('/api/cycle-info', [AlertsController::class, 'getCycleInfo'])->name('api.cycle-info');
+
+
+
 
 require __DIR__ . '/auth.php';

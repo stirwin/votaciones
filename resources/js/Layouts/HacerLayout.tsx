@@ -33,10 +33,9 @@ export default function HacerLayout({ children }:PropsWithChildren) {
                           
                         </BreadcrumbList>
                     </Breadcrumb>
-                    <h2 className="text-3xl font-bold tracking-tight">Hacer</h2>
+                
                 </div>
-                {/*<Cards_hacer /> */}
-                <Separator className="my-6" />
+             
             </div>
 </DashboardLayout>
             {children}

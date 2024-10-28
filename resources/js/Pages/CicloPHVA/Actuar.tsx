@@ -5,6 +5,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import FadeInSection from '@/components/fade-in-section';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ActuarLayout from '@/Layouts/ActuarLayout';
+import BarrasActuar from '@/components/cicloPHVA/estadisticas actuar/BarrasActuar';
+import { SemestresRealizados } from '@/components/cicloPHVA/estadisticas actuar/SemestresRealizados';
+import { CantActividades } from '@/components/cicloPHVA/estadisticas actuar/CantActividades';
 //import { BarrasActuar } from '@/components/cicloPHVA/estadisticasActuar/BarrasActuar';
 //import { SemestresRealizados } from '@/components/cicloPHVA/estadisticasActuar/SemestresRealizados';
 //import { ActividadesRealizadas } from '@/components/cicloPHVA/estadisticasActuar/ActividadesRealizadas';
@@ -22,9 +25,7 @@ export default function Actuar({ actividadesActuar }) {
 
     return (
         <ActuarLayout
-            header={
-                <h2 className="text-3xl font-bold tracking-tight">Actuar</h2>
-            }
+          
         >
             <Head title="Actuar" />
 
@@ -49,11 +50,11 @@ export default function Actuar({ actividadesActuar }) {
                         </FadeInSection>
                     </TabsContent>
                     <TabsContent value="grafica" className="space-y-4 px-36 py-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                          {/*  <BarrasActuar />
-                            <SemestresRealizados />
-                            <ActividadesRealizadas />
-                            <CantActividades />*/}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                          <BarrasActuar />
+                          <SemestresRealizados />  
+                          <CantActividades />
+                          
                         </div>
                         <div className="grid grid-cols-1 h-96 ">
                            {/* <CanActividadesMes /> */} 

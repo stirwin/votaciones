@@ -68,9 +68,8 @@ class CronogramasController extends Controller
         //
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+
+
     public function store(Request $request)
     {
         // Validar los datos del formulario
@@ -90,8 +89,22 @@ class CronogramasController extends Controller
         // Vincular la actividad con el cronograma en la tabla detalle_cronograma
         $cronograma->actividades()->attach($request->actividad_id);
 
-        return response()->json($cronograma);
+        // Cargar la actividad asociada
+        $actividad = Actividad::find($request->actividad_id);
+
+        // Preparar la respuesta con todos los datos necesarios
+        $response = [
+            'id' => (string) $cronograma->id,
+            'nombre' => $actividad->nombre,
+            'description' => $actividad->descripcion,
+            'cicloPHVA' => $actividad->ciclo,
+            'fecha_inicio' => $cronograma->fecha_inicio,
+            'fecha_fin' => $cronograma->fecha_fin,
+        ];
+
+        return response()->json($response);
     }
+
 
 
 
@@ -105,8 +118,8 @@ class CronogramasController extends Controller
         $cronogramas = Cronograma::with(['actividades' => function ($query) {
             $query->orderBy('created_at', 'desc');
         }])
-        ->where('user_id', $userId)
-        ->get();
+            ->where('user_id', $userId)
+            ->get();
 
         $formattedCronogramas = $cronogramas->map(function ($cronograma) {
             $lastActivity = $cronograma->actividades->first();
@@ -150,27 +163,90 @@ class CronogramasController extends Controller
 
         return response()->json($formattedCronograma);
     }
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Cronograma $cronograma)
+
+
+    public function exportCronogramas()
     {
-        //
+        try {
+            $userId = auth()->id();
+
+            $cronogramas = Cronograma::with(['actividades.actividadSemestres'])
+                ->where('user_id', $userId)
+                ->get();
+
+            $exportData = $cronogramas->map(function ($cronograma) {
+                $actividad = $cronograma->actividades->first();
+
+                return [
+                    'Fecha de Inicio' => $cronograma->fecha_inicio ? \Carbon\Carbon::parse($cronograma->fecha_inicio)->format('d/m/Y') : 'Sin fecha',
+                    'Fecha de Fin' => $cronograma->fecha_fin ? \Carbon\Carbon::parse($cronograma->fecha_fin)->format('d/m/Y') : 'Sin fecha',
+                    'Nombre de la Actividad' => $actividad ? $actividad->nombre : 'Sin nombre',
+                    'Descripción de la Actividad' => $actividad ? $actividad->descripcion : 'Sin descripción',
+                    'Ciclo de la Actividad' => $actividad ? $actividad->ciclo : 'Sin ciclo',
+                    'Responsables' => $actividad ? $actividad->responsables : 'Sin responsables',
+                    'Semestres Realizados' => $actividad && $actividad->actividadSemestres
+                        ? $actividad->actividadSemestres->pluck('semestre')->implode(', ')
+                        : 'Sin semestres',
+                ];
+            });
+
+            return response()->json($exportData);
+        } catch (\Exception $e) {
+            \Log::error('Error al exportar cronogramas: ' . $e->getMessage());
+            return response()->json(['message' => 'Error al exportar los cronogramas'], 500);
+        }
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateCronogramaRequest $request, Cronograma $cronograma)
+    public function destroy($id)
     {
-        //
+        try {
+            $userId = auth()->id();
+    
+            // Buscar el cronograma por ID y asegurarse de que pertenece al usuario autenticado
+            $cronograma = Cronograma::where('id', $id)->where('user_id', $userId)->first();
+    
+            if (!$cronograma) {
+                return response()->json(['message' => 'Cronograma no encontrado o no autorizado'], 404);
+            }
+    
+            // Detach todas las actividades asociadas
+            $cronograma->actividades()->detach();
+    
+            // Eliminar el cronograma
+            $cronograma->delete();
+    
+            return response()->json(['message' => 'Cronograma eliminado correctamente'], 200);
+        } catch (\Exception $e) {
+            \Log::error('Error al eliminar cronograma: ' . $e->getMessage());
+            return response()->json(['message' => 'Error al eliminar el cronograma'], 500);
+        }
     }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Cronograma $cronograma)
+    public function getRecentActivities()
     {
-        //
+        $userId = auth()->id();
+    
+        // Obtener los cronogramas del usuario, ordenados por fecha de creación descendente
+        $cronogramas = Cronograma::with(['actividades' => function ($query) {
+                $query->select('actividades.id', 'actividades.nombre');
+            }])
+            ->where('user_id', $userId)
+            ->orderBy('created_at', 'desc')
+            ->limit(5) // Limitar a las 5 actividades más recientes
+            ->get();
+    
+        // Formatear los datos para enviarlos al frontend
+        $recentActivities = $cronogramas->map(function ($cronograma) {
+            $actividad = $cronograma->actividades->first(); // Suponiendo que cada cronograma tiene una actividad
+    
+            return [
+                'id' => $cronograma->id,
+                'actividadNombre' => $actividad ? $actividad->nombre : 'Sin nombre',
+                'fechaInicio' => $cronograma->fecha_inicio instanceof \Carbon\Carbon
+                    ? $cronograma->fecha_inicio->format('Y-m-d')
+                    : $cronograma->fecha_inicio, // Utilizar directamente si es string
+            ];
+        });
+    
+        return response()->json($recentActivities);
     }
 }

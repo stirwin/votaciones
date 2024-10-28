@@ -1,10 +1,10 @@
-"use client";
+// resources/js/components/card_estadisticas/CantActividades.tsx
 
 import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, LabelList, XAxis } from "recharts";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-import { getActividadesPorCiclo } from "@/app/actions/ciclo/route"; // Importa la función del servidor
+import axios from "axios";
 
 export function CantActividades() {
   const [chartData, setChartData] = useState<{ ciclo: string; count: number; fill: string }[]>([]);
@@ -29,29 +29,34 @@ export function CantActividades() {
   } satisfies ChartConfig;
 
   useEffect(() => {
-    // Obtener los datos de actividades por ciclo y asignar el color a cada ciclo
+    // Obtener los datos de actividades realizadas por ciclo
     const fetchData = async () => {
-      const data = await getActividadesPorCiclo();
+      try {
+        const response = await axios.get('/api/actividades/realizadasPorCiclo');
+        const data = response.data;
 
-      // Mapear los datos asignando los colores correspondientes desde chartConfig
-      const formattedData = data.map((item) => ({
-        ...item,
-        fill: chartConfig[item.ciclo as keyof typeof chartConfig]?.color || "#8884d8", // Asignar color o un valor por defecto
-      }));
+        // Mapear los datos asignando los colores correspondientes desde chartConfig
+        const formattedData = data.map((item: { ciclo: string; count: number }) => ({
+          ...item,
+          fill: chartConfig[item.ciclo as keyof typeof chartConfig]?.color || "#8884d8",
+        }));
 
-      setChartData(formattedData);
+        setChartData(formattedData);
+      } catch (error) {
+        console.error("Error al obtener actividades realizadas por ciclo:", error);
+      }
     };
 
     fetchData();
   }, []);
 
   return (
-    <Card>
+    <Card className="rounded-lg border bg-card text-card-foreground shadow-sm flex flex-col">
       <CardHeader>
-        <CardTitle>Actividades por Ciclo</CardTitle>
-        <CardDescription>Distribución de actividades en cada ciclo</CardDescription>
+        <CardTitle>Actividades Realizadas por Ciclo</CardTitle>
+        <CardDescription>Cantidad de actividades completadas en cada ciclo</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-6 pt-0 flex-1 pb-0">
         <ChartContainer config={chartConfig}>
           <BarChart accessibilityLayer data={chartData} margin={{ top: 20 }}>
             <CartesianGrid vertical={false} />
@@ -63,12 +68,11 @@ export function CantActividades() {
               tickFormatter={(value) => chartConfig[value as keyof typeof chartConfig]?.label}
             />
             <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
-            <Bar dataKey="count"  radius={8}>
-              {/* Agregamos LabelList para mostrar el número de actividades encima de cada barra */}
+            <Bar dataKey="count" radius={8}>
               <LabelList
-                dataKey="count" // El valor que quieres mostrar
-                position="top" // La posición de los labels (encima de las barras)
-                offset={10} // Un pequeño offset para separarlo de la barra
+                dataKey="count"
+                position="top"
+                offset={10}
                 className="fill-foreground"
                 fontSize={12}
               />
@@ -76,12 +80,12 @@ export function CantActividades() {
           </BarChart>
         </ChartContainer>
       </CardContent>
-      <CardFooter className="flex-col items-start gap-2 text-sm">
+      <CardFooter className="flex items-center p-6 pt-0 flex-col gap-2 text-sm">
         <div className="flex gap-2 font-medium leading-none">
-          Total de actividades por ciclo
+          Total de actividades realizadas por ciclo
         </div>
         <div className="leading-none text-muted-foreground">
-          Mostrando las actividades registradas en cada ciclo.
+          Mostrando las actividades completadas en cada ciclo.
         </div>
       </CardFooter>
     </Card>

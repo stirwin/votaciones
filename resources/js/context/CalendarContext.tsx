@@ -1,4 +1,4 @@
-"use client";
+
 import React, { createContext, ReactNode, useContext, useEffect, useReducer, useState } from "react";
 import dayjs, { Dayjs } from 'dayjs';
 import axios from "axios";
@@ -38,13 +38,22 @@ const CalendarContext = createContext<CalendarContextType | undefined>(undefined
 function savedEventsReducer(state: EventCalendar[], { type, payload }: { type: string; payload: any }) {
   switch (type) {
     case "push":
-      return [...state, payload];
+      // Verifica si el evento ya existe; si no, agrégalo.
+      return state.some(event => event.id === payload.id)
+        ? state.map(event => event.id === payload.id ? payload : event) // Actualiza si existe
+        : [...state, payload]; // Agrega si es nuevo
+
     case "set":
-      return payload; // Para cargar los eventos iniciales desde la base de datos
+      return Array.isArray(payload) ? payload : state;
+
+    case "delete":
+      return state.filter(event => event.id !== payload.id);
+
     default:
       throw new Error("Action type not found");
   }
 }
+
 
 
 export const CalendarProvider = ({ children }: { children: ReactNode }) => {
@@ -69,6 +78,7 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
     };
     loadCronogramas();
   }, []);
+  
 
   return (
     <CalendarContext.Provider value={{

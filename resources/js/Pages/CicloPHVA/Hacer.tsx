@@ -6,6 +6,8 @@ import { Head, Link } from '@inertiajs/react';
 import { Eye } from 'lucide-react';
 import HacerLayout from '@/Layouts/HacerLayout';
 import { Actividad } from '@/types/types';
+import { Separator } from '@/components/ui/separator';
+import Cards_hacer from '@/components/card_estadisticas/Cards_hacer';
 
 
 interface HacerProps {
@@ -16,7 +18,12 @@ export default function Hacer({ actividadesHacer }: HacerProps) {
     return (
         <>
             <HacerLayout>
-                <Head title=" Hacer" />
+                <div className="pt-8 px-12">
+                    <h2 className="text-3xl font-bold tracking-tight">Hacer</h2>
+                    <Cards_hacer />
+                    <Separator className='my-6' />
+                </div>
+
                 <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 px-14'>
                     {actividadesHacer && actividadesHacer.length > 0 ? (
                         actividadesHacer.map((activity) => (

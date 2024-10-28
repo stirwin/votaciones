@@ -5,15 +5,24 @@ namespace App\Http\Controllers;
 use App\Models\Actividad;
 use App\Http\Requests\StoreActividadRequest;
 use App\Http\Requests\UpdateActividadRequest;
+use Illuminate\Http\Request;
 
 class ActividadesController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $ciclo = $request->query('ciclo');
+
+        if ($ciclo) {
+            $actividades = Actividad::where('ciclo', $ciclo)->get();
+        } else {
+            $actividades = Actividad::all();
+        }
+
+        return response()->json($actividades);
     }
 
     /**

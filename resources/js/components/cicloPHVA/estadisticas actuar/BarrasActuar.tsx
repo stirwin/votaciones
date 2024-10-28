@@ -1,98 +1,80 @@
-"use client";
+// resources/js/Pages/CicloPHVA/Actuar/BarrasActuar.jsx
 
 import React, { useEffect, useState } from "react";
 import { TrendingUp } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, Rectangle, XAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, LabelList, Rectangle, XAxis } from "recharts";
+import axios from 'axios';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-import { GetCycleProgress } from "@/app/actions/ciclo/route"; // Importa la acción del servidor
 
-export const description = "A bar chart with an active bar";
-
-// Configuración de la gráfica
 const chartConfig = {
-  completionRate: {
-    label: "Completion Rate",
-  },
-  PLANEAR: {
-    label: "Planear",
-    color: "hsl(145, 63%, 49%)",
-  },
-  HACER: {
-    label: "Hacer",
-    color: "hsl(var(--chart-2))",
-  },
-  VERIFICAR: {
-    label: "Verificar",
-    color: "hsl(var(--chart-3))",
-  },
-  ACTUAR: {
-    label: "Actuar",
-    color: "hsl(var(--chart-4))",
-  },
-} satisfies ChartConfig;
+  PLANEAR: { label: "Planear", color: "#FCB3AD" },
+  HACER: { label: "Hacer", color: "#C6C7F8" },
+  VERIFICAR: { label: "Verificar", color: "#C9DCF2" },
+  ACTUAR: { label: "Actuar", color: "#CFF7D3" },
+};
 
-export function BarrasActuar() {
-  const [chartData, setChartData] = useState<{ ciclo: string; completionRate: number; fill: string }[]>([]);
+export default function BarrasActuar() {
+  const [chartData, setChartData] = useState([]);
 
-  // Obtener los datos del progreso del ciclo y formatearlos para la gráfica
   useEffect(() => {
     const fetchData = async () => {
-      const progress = await GetCycleProgress();
-      const formattedData = [
-        { ciclo: "PLANEAR", completionRate: progress.PLANEAR.completionRate, fill: "#FCB3AD" },
-        { ciclo: "HACER", completionRate: progress.HACER.completionRate, fill: "#C6C7F8" },
-        { ciclo: "VERIFICAR", completionRate: progress.VERIFICAR.completionRate, fill: "#C9DCF2" },
-        { ciclo: "ACTUAR", completionRate: progress.ACTUAR.completionRate, fill: "#CFF7D3" },
-      ];
-      setChartData(formattedData);
+      try {
+        const response = await axios.get('/api/actuar/progress');
+        const progress = response.data;
+
+        const formattedData = Object.keys(progress).map((key) => ({
+          ciclo: key,
+          completionRate: progress[key].completionRate,
+          fill: chartConfig[key].color,
+        }));
+
+        setChartData(formattedData);
+      } catch (error) {
+        console.error("Error al obtener el progreso de los ciclos:", error);
+      }
     };
 
     fetchData();
   }, []);
 
   return (
-    <Card>
+    <Card className="rounded-lg border bg-card text-card-foreground shadow-sm flex flex-col">
       <CardHeader>
         <CardTitle>Progreso por Ciclo</CardTitle>
         <CardDescription>Porcentaje de completitud de cada ciclo</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-6 pt-0 flex-1 pb-0">
         <ChartContainer config={chartConfig}>
-          <BarChart accessibilityLayer data={chartData}>
+          <BarChart width={400} height={300} data={chartData} margin={{ top: 20 }}>
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="ciclo"
               tickLine={false}
               tickMargin={10}
               axisLine={false}
-              tickFormatter={(value) => chartConfig[value as keyof typeof chartConfig]?.label}
+              tickFormatter={(value) => chartConfig[value]?.label}
             />
-            <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent hideLabel />}
-            />
+            <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
             <Bar
               dataKey="completionRate"
-              strokeWidth={2}
               radius={8}
-              activeIndex={2}
-              activeBar={({ ...props }) => {
-                return (
-                  <Rectangle
-                    {...props}
-                    fillOpacity={0.8}
-                    stroke={props.payload.fill}
-                    strokeDasharray={4}
-                    strokeDashoffset={4}
-                  />
-                );
-              }}
-            />
+              shape={(props) => (
+                <Rectangle {...props} fill={props.fill} />
+              )}
+            >
+              <LabelList
+                dataKey="completionRate"
+                position="top"
+                offset={10}
+                className="fill-foreground"
+                fontSize={12}
+              />
+            </Bar>
           </BarChart>
         </ChartContainer>
       </CardContent>
-      <CardFooter className="flex-col items-start gap-2 text-sm">
+      <CardFooter className="flex items-center p-6 pt-0 flex-col gap-2 text-sm">
         <div className="flex gap-2 font-medium leading-none">
           Completitud de actividades <TrendingUp className="h-4 w-4" />
         </div>
