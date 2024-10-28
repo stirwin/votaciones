@@ -1,26 +1,23 @@
+// resources/js/Components/Chat.jsx
+
 import React, { useState, useEffect } from 'react';
 import { marked } from 'marked';
 import { Skeleton } from './ui/skeleton';
+import axios from 'axios';
 import WordDownloader from './word-downloader';
 
 export default function Chat() {
-    const [response, setResponse] = useState<string | null>(null);
+    const [response, setResponse] = useState(null);
 
     const fetchData = async () => {
         try {
-            const res = await fetch('/api/chat', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                }
-            });
-
-            const result = await res.json();
-            setResponse(result.text);
+            const res = await axios.post('/api/chat');
+            setResponse(res.data.text);
         } catch (error) {
             console.error('Error fetching data:', error);
         }
     };
+    
 
     useEffect(() => {
         fetchData();
@@ -30,7 +27,6 @@ export default function Chat() {
         <div className=''>
             {response ? (
                 <div>
-
                     <div className='document'>
                         <div dangerouslySetInnerHTML={{ __html: marked(response) }} />
                     </div>
@@ -38,27 +34,11 @@ export default function Chat() {
                         <WordDownloader text={response} />
                     </div>
                 </div>
-
             ) : (
                 <div className='space-y-2'>
-                    <div className="py-4 mb-5 space-y-2">
-                        <Skeleton className='h-4 w-full' />
-                        <Skeleton className='h-4 w-full' />
-                        <Skeleton className='h-4 w-2/4' />
-                        <Skeleton className='h-4 w-3/4' />
-                        <Skeleton className='h-4 w-2/4' />
-                    </div>
-
-
-
-                    <Skeleton className='h-4 w-full' />
-                    <Skeleton className='h-4 w-full' />
-                    <Skeleton className='h-4 w-2/4' />
-                    <Skeleton className='h-4 w-3/4' />
-                    <Skeleton className='h-4 w-2/4' />
+                    {/* Puedes agregar aquí componentes Skeleton o un spinner de carga */}
+                    <p>Cargando informe...</p>
                 </div>
-
-
             )}
         </div>
     );

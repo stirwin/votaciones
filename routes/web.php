@@ -3,6 +3,7 @@
 use App\Http\Controllers\ActividadesController;
 use App\Http\Controllers\ActividadSemestreController;
 use App\Http\Controllers\AlertsController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CicloPHVAController;
 use App\Http\Controllers\CronogramasController;
 use App\Http\Controllers\DashboardController;
@@ -172,6 +173,8 @@ Route::post('/api/actividad-semestre/update', [ActividadSemestreController::clas
     ->middleware('auth');
 
 Route::middleware(['auth'])->get('/api/cycle-info', [AlertsController::class, 'getCycleInfo'])->name('api.cycle-info');
+
+Route::middleware(['auth'])->post('/api/chat', [ChatController::class, 'generateReport'])->name('chat.generate');
 
 
 
