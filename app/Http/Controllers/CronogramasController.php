@@ -231,7 +231,7 @@ class CronogramasController extends Controller
             }])
             ->where('user_id', $userId)
             ->orderBy('created_at', 'desc')
-            ->limit(5) // Limitar a las 5 actividades más recientes
+            ->limit(3) // Limitar a las 5 actividades más recientes
             ->get();
     
         // Formatear los datos para enviarlos al frontend

@@ -5,6 +5,8 @@ import { Separator } from '@/components/ui/separator';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
 import { PropsWithChildren } from 'react';
 import DashboardLayout from './DashboardLayout';
+import Cards_hacer from '@/components/card_estadisticas/Cards_hacer';
+import Cards_actuar from '@/components/card_estadisticas/cards_actuar';
 
 export default function ActuarLayout({ children }: PropsWithChildren) {
 
@@ -24,18 +26,13 @@ export default function ActuarLayout({ children }: PropsWithChildren) {
                                     <BreadcrumbLink href="/dashboard/ciclophva/actuar">Actuar</BreadcrumbLink>
                                 </BreadcrumbItem>
 
-                                <>
-                                    <BreadcrumbSeparator />
-                                    <BreadcrumbItem>
-                                        <BreadcrumbPage>actividad id</BreadcrumbPage>
-                                    </BreadcrumbItem>
-                                </>
+                                
 
                             </BreadcrumbList>
                         </Breadcrumb>
                         <h2 className="text-3xl font-bold tracking-tight">Actuar</h2>
                     </div>
-                    {/*<Cards_hacer /> */}
+                    <Cards_actuar />
                     <Separator className="my-6" />
                 </div>
             </DashboardLayout>

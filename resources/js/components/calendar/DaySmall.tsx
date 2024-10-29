@@ -2,14 +2,6 @@ import { useCalendar } from '@/context/CalendarContext';
 import dayjs, { Dayjs } from 'dayjs';
 import React, { useEffect, useState } from 'react';
 
-interface EventCalendar {
-    title: string;
-    description: string;
-    cicloPHVA: string;
-    date: string;
-    id: string;
-}
-
 interface DaySmallProps {
     day: Dayjs;
     currentMonthIndex: number;
@@ -17,14 +9,10 @@ interface DaySmallProps {
 }
 
 export default function DaySmall({ day, currentMonthIndex, index }: DaySmallProps) {
-    // const [dayEvents, setDayEvents] = useState<EventCalendar[]>([]);
-    const { setSmallCalendarMonth, setDaySelected, setShowEventModal, daySelected } = useCalendar();
+    const { setSmallCalendarMonth, setDaySelected, setShowEventModal, daySelected, savedEvents } = useCalendar();
 
-    // useEffect(() => {
-    //     const allEvents = [...savedEvents, ...events];
-    //     const filteredEvents = allEvents.filter(evt => dayjs(evt.date).isSame(day, 'day'));
-    //     setDayEvents(filteredEvents);
-    // }, [savedEvents, events, day]);
+    // Filtrar eventos que coinciden con el día actual
+    const dayEvents = savedEvents.filter(event => dayjs(event.fecha_inicio).isSame(day, 'day'));
 
     function switchButtonClass(day: Dayjs) {
         const format = "DD-MM-YY";
@@ -50,10 +38,10 @@ export default function DaySmall({ day, currentMonthIndex, index }: DaySmallProp
             onClick={() => {
                 setSmallCalendarMonth(currentMonthIndex);
                 setDaySelected(day);
-                setShowEventModal(true);
+                setShowEventModal(true); // Abrir modal de evento
             }}
-            className={`px-1 py-1 flex flex-col gap-x-1 justify-center items-center rounded-lg ${switchButtonClass(day)}`}>
-
+            className={`px-1 py-1 flex flex-col gap-x-1 justify-center items-center rounded-lg ${switchButtonClass(day)}`}
+        >
             {index === 0 && (
                 <span className={`text-xs py-1 capitalize
                     ${dayjs().format("DD-MM-YY") == day.format("DD-MM-YY") || daySelected?.format("DD-MM-YY") == day.format("DD-MM-YY") ? '' : 'text-gray-400'}
@@ -67,13 +55,15 @@ export default function DaySmall({ day, currentMonthIndex, index }: DaySmallProp
                 ${getDayClass(day)}`}>
                 {day.format('D')}
             </span>
-            {/** {dayEvents.length > 0 && (
-             // <div className='flex flex-wrap justify-center mt-1'>
-                 //   {dayEvents.map((evt, idx) => (
-                   //     <div key={idx} className='bg-[#FCB3AD] rounded-full w-1 h-1 m-0.5'></div>
-                   // ))}
-               // </div>
-          //  )}*/}
+
+            {/* Mostrar puntos debajo del día si hay eventos */}
+            {dayEvents.length > 0 && (
+                <div className="flex justify-center mt-1 space-x-1">
+                    {dayEvents.slice(0, 3).map((_, idx) => (
+                        <div key={idx} className="bg-[#FCB3AD] rounded-full w-1 h-1"></div>
+                    ))}
+                </div>
+            )}
         </button>
     );
 }

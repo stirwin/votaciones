@@ -31,7 +31,7 @@ class ActividadSemestreController extends Controller
         $actividad->responsables()->syncWithoutDetaching([$userId]);
 
         // Si el ciclo es PLANEAR o VERIFICAR, creamos o actualizamos un único registro en actividad_semestre
-        if (in_array($actividad->ciclo, ['PLANEAR', 'VERIFICAR'])) {
+        if (in_array($actividad->ciclo, ['PLANEAR', 'VERIFICAR', 'ACTUAR'])) {
             // Asignar 'General' como valor para el semestre
             $semestreGeneral = 'General';
 
@@ -82,4 +82,27 @@ class ActividadSemestreController extends Controller
             'message' => 'Actividad actualizada correctamente.'
         ]);
     }
+
+
+    public function isActuarActivated()
+{
+    $userId = Auth::id();
+
+    // Obtener la actividad "Actuar"
+    $actuarActividad = Actividad::where('ciclo', 'ACTUAR')->first();
+
+    if (!$actuarActividad) {
+        return response()->json(['activated' => false, 'actividad_id' => null]);
+    }
+
+    // Verificar si el usuario ha realizado la actividad "Actuar"
+    $actividadSemestre = ActividadSemestre::where('actividad_id', $actuarActividad->id)
+        ->where('user_id', $userId)
+        ->where('semestre', 'General')
+        ->first();
+
+    $activated = $actividadSemestre && $actividadSemestre->realizado;
+
+    return response()->json(['activated' => $activated, 'actividad_id' => $actuarActividad->id]);
+}
 }

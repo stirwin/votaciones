@@ -3,6 +3,7 @@
 use App\Http\Controllers\ActividadesController;
 use App\Http\Controllers\ActividadSemestreController;
 use App\Http\Controllers\AlertsController;
+use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CicloPHVAController;
 use App\Http\Controllers\CronogramasController;
@@ -111,6 +112,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/cronogramas/{id}', [CronogramasController::class, 'destroy'])->name('api.cronogramas.destroy');
         // Ruta para obtener las estadísticas del ciclo "Hacer" en cards
         Route::get('/hacer/stats', [CicloPHVAController::class, 'getHacerStats']);
+        // Ruta para obtener las estadísticas del ciclo "Actuar" en cards
+        Route::get('/actuar/stats', [CicloPHVAController::class, 'getActuarStats']);
         // Ruta para obtener las estadísticas de todos los ciclos
         Route::get('/actuar/progress', [CicloPHVAController::class, 'getCycleProgress'])->name('api.actuar.progress');
         // Ruta para obtener las estadísticas del ciclo "Hacer" semestres faltantes y realizados
@@ -118,8 +121,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Ruta para obtener las estadísticas de todas las actividades
         Route::get('/actividades/realizadasPorCiclo', [CicloPHVAController::class, 'getActividadesRealizadasPorCiclo']);
         Route::get('cronogramas/recent', [CronogramasController::class, 'getRecentActivities'])->name('cronogramas.recent');
-
-    });
+        // Ruta para obtener las estadísticas de todas las actividades
+        Route::get('actuar-activated', [ActividadSemestreController::class, 'isActuarActivated']);
+        //get actividades hacer
+        Route::get('hacer/progreso-actividades', [CicloPHVAController::class, 'getProgresoActividadesHacer'])->name('api.hacer.progress');
+        Route::get('/progreso', [ProgressController::class, 'getProgress']);
+    }); 
 
 
     /*

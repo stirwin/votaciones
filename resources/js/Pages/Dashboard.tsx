@@ -55,7 +55,7 @@ export default function Dashboard({ actividadesPlanear, actividadesVerificar,pro
 
                             {/* General */}
                             <TabsContent value="general" className="space-y-4">
-                                <Progress   progreso={progreso}/>
+                                <Progress  />
                                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
                                     <Card className="col-span-1 lg:col-span-4 bg-white">
                                         <CardHeader>
@@ -64,7 +64,7 @@ export default function Dashboard({ actividadesPlanear, actividadesVerificar,pro
                                         <CardContent className="grid grid-cols-1 md:grid-cols-7 gap-3">
                                             <Notifications className="col-span-1 md:col-span-3" />
                                             <CalendarProvider>
-                                                <Cronograma className="col-span-1 md:col-span-4 bg-[#F7F9FB]" />
+                                                <Cronograma className="h-[90%] col-span-1 md:col-span-4 bg-[#F7F9FB]" />
                                             </CalendarProvider>
                                         </CardContent>
                                     </Card>

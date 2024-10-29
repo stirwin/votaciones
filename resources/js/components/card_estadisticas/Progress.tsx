@@ -1,78 +1,76 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import axios from 'axios';
 import { Card, CardContent } from '../ui/card';
 import { ArrowBigRightDash, AudioLines, Play, ZoomIn } from 'lucide-react';
 
-export default function Progress({ progreso }) {
+interface ProgressData {
+    PLANEAR: number;
+    HACER: number;
+    VERIFICAR: number;
+    ACTUAR: number;
+}
+
+export default function Progress() {
+    const [progreso, setProgreso] = useState<ProgressData | null>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchProgress = async () => {
+            try {
+                const response = await axios.get('/api/progreso');
+                setProgreso(response.data.progreso);
+            } catch (error) {
+                console.error('Error al obtener el progreso:', error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchProgress();
+    }, []);
+
+    if (loading) {
+        return <p>Cargando progreso...</p>;
+    }
+
     return (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {/* Planear */}
-            <Card>
-                <CardContent className='flex px-6 py-3'>
-                    <div className='w-5/6'>
-                        <div className='flex justify-center items-center h-10 w-10 text-white p-3 rounded bg-[#FCB3AD]'>
-                            <ArrowBigRightDash className="h-6 w-6" />
-                        </div>
-                        <h1 className="text-muted-foreground">Planear</h1>
-                        <p className="text-lg font-semibold">{progreso.PLANEAR.toFixed(2) + "%"}</p>
-                        <AudioLines className='h-4 w-4 text-red-300' />
-                    </div>
-                    <div>
-                        <ProgressBar progress={progreso.PLANEAR} color="#FCB3AD" />
-                    </div>
-                </CardContent>
-            </Card>
-
+            <ProgressCard title="Planear" progress={progreso?.PLANEAR || 0} color="#FCB3AD" icon={ArrowBigRightDash} />
             {/* Hacer */}
-            <Card>
-                <CardContent className='flex px-6 py-3'>
-                    <div className='w-5/6'>
-                        <div className='flex justify-center items-center h-10 w-10 text-white p-3 rounded bg-[#C6C7F8]'>
-                            <ZoomIn className="h-6 w-6" />
-                        </div>
-                        <h1 className="text-muted-foreground">Hacer</h1>
-                        <p className="text-lg font-semibold">{progreso.HACER.toFixed(2) + "%"}</p>
-                        <AudioLines className='h-4 w-4 text-red-300' />
-                    </div>
-                    <div>
-                        <ProgressBar progress={progreso.HACER} color="#C6C7F8" />
-                    </div>
-                </CardContent>
-            </Card>
-
+            <ProgressCard title="Hacer" progress={progreso?.HACER || 0} color="#C6C7F8" icon={ZoomIn} />
             {/* Verificar */}
-            <Card>
-                <CardContent className='flex px-6 py-3'>
-                    <div className='w-5/6'>
-                        <div className='flex justify-center items-center h-10 w-10 text-white p-3 rounded bg-[#C9DCF2]'>
-                            <Play className="h-6 w-6" />
-                        </div>
-                        <h1 className="text-muted-foreground">Verificar</h1>
-                        <p className="text-lg font-semibold">{progreso.VERIFICAR.toFixed(2) + "%"}</p>
-                        <AudioLines className='h-4 w-4 text-red-300' />
-                    </div>
-                    <div>
-                        <ProgressBar progress={progreso.VERIFICAR} color="#C9DCF2" />
-                    </div>
-                </CardContent>
-            </Card>
-
+            <ProgressCard title="Verificar" progress={progreso?.VERIFICAR || 0} color="#C9DCF2" icon={Play} />
             {/* Actuar */}
-            <Card>
-                <CardContent className='flex px-6 py-3'>
-                    <div className='w-5/6'>
-                        <div className='flex justify-center items-center h-10 w-10 text-white p-3 rounded bg-[#CFF7D3]'>
-                            <ArrowBigRightDash className="h-6 w-6" />
-                        </div>
-                        <h1 className="text-muted-foreground">Actuar</h1>
-                        <p className="text-lg font-semibold">{progreso.ACTUAR.toFixed(2) + "%"}</p>
-                        <AudioLines className='h-4 w-4 text-red-300' />
-                    </div>
-                    <div>
-                        <ProgressBar progress={progreso.ACTUAR} color="#CFF7D3" />
-                    </div>
-                </CardContent>
-            </Card>
+            <ProgressCard title="Actuar" progress={progreso?.ACTUAR || 0} color="#CFF7D3" icon={ArrowBigRightDash} />
         </div>
+    );
+}
+
+interface ProgressCardProps {
+    title: string;
+    progress: number;
+    color: string;
+    icon: React.ComponentType<{ className?: string }>;
+}
+
+function ProgressCard({ title, progress, color, icon: Icon }: ProgressCardProps) {
+    return (
+        <Card>
+            <CardContent className="flex px-6 py-3">
+                <div className="w-5/6">
+                    <div className={`flex justify-center items-center h-10 w-10 text-white p-3 rounded`} style={{ backgroundColor: color }}>
+                        <Icon className="h-6 w-6" />
+                    </div>
+                    <h1 className="text-muted-foreground">{title}</h1>
+                    <p className="text-lg font-semibold">{progress.toFixed(2) + "%"}</p>
+                    <AudioLines className="h-4 w-4 text-red-300" />
+                </div>
+                <div>
+                    <ProgressBar progress={progress} color={color} />
+                </div>
+            </CardContent>
+        </Card>
     );
 }
 

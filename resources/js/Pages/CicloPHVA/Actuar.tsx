@@ -8,11 +8,8 @@ import ActuarLayout from '@/Layouts/ActuarLayout';
 import BarrasActuar from '@/components/cicloPHVA/estadisticas actuar/BarrasActuar';
 import { SemestresRealizados } from '@/components/cicloPHVA/estadisticas actuar/SemestresRealizados';
 import { CantActividades } from '@/components/cicloPHVA/estadisticas actuar/CantActividades';
-//import { BarrasActuar } from '@/components/cicloPHVA/estadisticasActuar/BarrasActuar';
-//import { SemestresRealizados } from '@/components/cicloPHVA/estadisticasActuar/SemestresRealizados';
-//import { ActividadesRealizadas } from '@/components/cicloPHVA/estadisticasActuar/ActividadesRealizadas';
-//import { CantActividades } from '@/components/cicloPHVA/estadisticasActuar/CantActividades';
-//import { CanActividadesMes } from '@/components/cicloPHVA/estadisticasActuar/CanActividadesMes';
+import Cards_Actuar from '@/components/card_estadisticas/cards_actuar';
+import { Separator } from '@radix-ui/react-separator';
 
 export default function Actuar({ actividadesActuar }) {
     const [actividadActuar, setActividadActuar] = useState(null);
@@ -24,9 +21,8 @@ export default function Actuar({ actividadesActuar }) {
     }, [actividadesActuar]);
 
     return (
-        <ActuarLayout
-          
-        >
+        <ActuarLayout>
+            
             <Head title="Actuar" />
 
             <div className="">

@@ -66,46 +66,13 @@ class DashboardController extends Controller
                 ];
             });
     
-        // Calcular porcentajes
-        $porcentajePlanear = $this->calcularProgreso($actividadesPlanear);
-        $porcentajeVerificar = $this->calcularProgreso($actividadesVerificar);
-    
-        // Calcular progreso del ciclo HACER y ACTUAR en base a semestres
-        $porcentajeHacer = $this->calcularProgresoSemestres('HACER');
-        $porcentajeActuar = $this->calcularProgresoSemestres('ACTUAR');
     
         // Renderizar la vista con los datos
         return Inertia::render('Dashboard', [
             'actividadesPlanear' => $actividadesPlanear,
             'actividadesVerificar' => $actividadesVerificar,
-            'progreso' => [
-                'PLANEAR' => $porcentajePlanear,
-                'HACER' => $porcentajeHacer,
-                'VERIFICAR' => $porcentajeVerificar,
-                'ACTUAR' => $porcentajeActuar,
-            ]
+           
         ]);
     }
     
-
-    private function calcularProgreso($actividades)
-    {
-        $total = $actividades->count();
-        $completadas = $actividades->filter(function ($actividad) {
-            return $actividad['progresoUsuario'] && $actividad['progresoUsuario']['realizado'];
-        })->count();
-
-        return $total > 0 ? ($completadas / $total) * 100 : 0;
-    }
-
-    private function calcularProgresoSemestres($ciclo)
-    {
-        $actividades = Actividad::where('ciclo', $ciclo)->get();
-        $totalSemestres = $actividades->count() * 10; // Asumiendo 10 semestres por actividad
-        $semestresCompletados = ActividadSemestre::whereIn('actividad_id', $actividades->pluck('id'))
-            ->where('realizado', true)
-            ->count();
-
-        return $totalSemestres > 0 ? ($semestresCompletados / $totalSemestres) * 100 : 0;
-    }
 }
