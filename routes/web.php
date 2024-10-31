@@ -126,6 +126,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         //get actividades hacer
         Route::get('hacer/progreso-actividades', [CicloPHVAController::class, 'getProgresoActividadesHacer'])->name('api.hacer.progress');
         Route::get('/progreso', [ProgressController::class, 'getProgress']);
+        Route::get('hacer/progressemestre', [CicloPHVAController::class, 'getHacerProgressPerSemester']);
+        Route::post('actividad-semestre/upload', [ActividadSemestreController::class, 'uploadFile']);
+        Route::delete('actividad-semestre/delete/{actividadId}/{semestre}', [ActividadSemestreController::class, 'deleteFile']);
+
+
     }); 
 
 

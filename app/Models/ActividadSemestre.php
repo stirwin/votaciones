@@ -17,6 +17,9 @@ class ActividadSemestre extends Model
     ];
 
    
+    
+
+   
 
     public function actividad()
     {

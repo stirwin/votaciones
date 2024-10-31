@@ -3,11 +3,19 @@ import { Head } from '@inertiajs/react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import HacerLayout from '@/Layouts/HacerLayout';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
+import {
+    Card, CardHeader, CardTitle, CardDescription,
+    CardContent, CardFooter
+} from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { CalendarIcon, Upload, CheckCircle, XCircle } from 'lucide-react';
+import {
+    CalendarIcon, Upload, CheckCircle, XCircle, Trash2, FileText
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+    Table, TableBody, TableCell, TableHead,
+    TableHeader, TableRow
+} from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
@@ -45,10 +53,62 @@ export default function HacerID({ actividad, actividadSemestres, cronograma }) {
         }
     };
 
-    const handleFileUpload = (semestre, file) => {
-        // Implementar lógica de carga de archivos
-        console.log(`Archivo subido para ${semestre}:`, file);
-        toast.success(`Archivo subido para ${semestre}`);
+    const handleFileUpload = async (semestre, file) => {
+        if (!file) return;
+
+        if (file.type !== 'application/pdf') {
+            toast.error('Solo se permiten archivos PDF.');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('actividad_id', actividad.id);
+        formData.append('semestre', semestre);
+        formData.append('archivo', file);
+
+        try {
+            const response = await axios.post('/api/actividad-semestre/upload', formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
+
+            if (response.data.success) {
+                setSemestres(prevSemestres =>
+                    prevSemestres.map(s =>
+                        s.semestre === semestre ? { ...s, archivo: response.data.filePath } : s
+                    )
+                );
+                toast.success('Archivo subido correctamente.');
+            } else {
+                throw new Error(response.data.message || 'Error en la carga del archivo');
+            }
+        } catch (error) {
+            toast.error('Error al subir el archivo.');
+        }
+    };
+
+    const handleFileDelete = async (semestre) => {
+        const confirmDelete = window.confirm('¿Estás seguro de que quieres eliminar este archivo?');
+        if (!confirmDelete) return;
+    
+        try {
+            // Codificar el semestre para incluirlo en la URL
+            const response = await axios.delete(`/api/actividad-semestre/delete/${actividad.id}/${encodeURIComponent(semestre)}`);
+    
+            if (response.data.success) {
+                setSemestres(prevSemestres =>
+                    prevSemestres.map(s =>
+                        s.semestre === semestre ? { ...s, archivo: null } : s
+                    )
+                );
+                toast.success('Archivo eliminado correctamente.');
+            } else {
+                throw new Error(response.data.message || 'Error al eliminar el archivo');
+            }
+        } catch (error) {
+            toast.error('Error al eliminar el archivo.');
+        }
     };
 
     const totalSemestres = semestres.length;
@@ -75,7 +135,7 @@ export default function HacerID({ actividad, actividadSemestres, cronograma }) {
                                 <CardTitle className="text-2xl font-bold">{actividad.nombre}</CardTitle>
                                 <CardDescription className="mt-2">{actividad.descripcion}</CardDescription>
                             </div>
-                            <Badge variant={completionRate === 100 ? "success" : "secondary"}>
+                            <Badge variant={completionRate === 100 ? "outline" : "secondary"}>
                                 {completionRate === 100 ? "Completado" : "Pendiente"}
                             </Badge>
                         </div>
@@ -84,7 +144,7 @@ export default function HacerID({ actividad, actividadSemestres, cronograma }) {
                         <div className="flex items-center space-x-4 text-sm text-muted-foreground mb-4">
                             <div className="flex items-center">
                                 <CalendarIcon className="w-4 h-4 mr-1" />
-                                <span>Inicio: {fechaInicio }</span>
+                                <span>Inicio: {fechaInicio}</span>
                             </div>
                             <div className="flex items-center">
                                 <CalendarIcon className="w-4 h-4 mr-1" />
@@ -132,7 +192,31 @@ export default function HacerID({ actividad, actividadSemestres, cronograma }) {
                                             }
                                         </TableCell>
                                         <TableCell>
-                                            {s.archivo ? s.archivo : 'No subido'}
+                                            {s.archivo ? (
+                                                <div className="flex items-center space-x-2">
+                                                    <Button variant="outline" size="sm" asChild>
+                                                        <a
+                                                            href={`/storage/${s.archivo}`}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="flex items-center"
+                                                        >
+                                                            <FileText className="w-4 h-4 mr-1" />
+                                                            Ver Archivo
+                                                        </a>
+                                                    </Button>
+                                                    <Button
+                                                        variant="destructive"
+                                                        size="sm"
+                                                        onClick={() => handleFileDelete(s.semestre)}
+                                                    >
+                                                        <Trash2 className="w-4 h-4 mr-1" />
+                                                        Eliminar
+                                                    </Button>
+                                                </div>
+                                            ) : (
+                                                <span>No subido</span>
+                                            )}
                                         </TableCell>
                                         <TableCell>
                                             <div className="flex items-center space-x-2">
@@ -144,19 +228,18 @@ export default function HacerID({ actividad, actividadSemestres, cronograma }) {
                                                 <Label htmlFor={`switch-${s.semestre}`}>
                                                     {s.realizado ? 'Completado' : 'Marcar como completado'}
                                                 </Label>
+                                                <Button variant="outline" size="sm" className="ml-2" onClick={() => document.getElementById(`file-upload-${s.semestre}`).click()}>
+                                                    <Upload className="w-4 h-4 mr-1" />
+                                                    Subir Archivo
+                                                </Button>
+                                                <input
+                                                    id={`file-upload-${s.semestre}`}
+                                                    type="file"
+                                                    accept="application/pdf"
+                                                    className="hidden"
+                                                    onChange={e => handleFileUpload(s.semestre, e.target.files[0])}
+                                                />
                                             </div>
-                                        </TableCell>
-                                        <TableCell>
-                                            <Button variant="outline" size="sm" className="ml-2" onClick={() => document.getElementById(`file-upload-${s.semestre}`).click()}>
-                                                <Upload className="w-4 h-4 mr-1" />
-                                                Subir Archivo
-                                            </Button>
-                                            <input
-                                                id={`file-upload-${s.semestre}`}
-                                                type="file"
-                                                className="hidden"
-                                                onChange={e => handleFileUpload(s.semestre, e.target.files[0])}
-                                            />
                                         </TableCell>
                                     </TableRow>
                                 ))}

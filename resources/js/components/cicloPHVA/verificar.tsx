@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Inertia } from '@inertiajs/inertia';
 import {
     Dialog,
     DialogContent,
@@ -17,8 +16,10 @@ import {
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Checkbox } from '@/components/ui/checkbox';
-import axios from 'axios';
 import toast from 'react-hot-toast';
+import axios from 'axios';
+import { FileText, Trash2, Upload } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function Verificar({ actividadesVerificar }) {
     const [actividades, setActividades] = useState(actividadesVerificar);
@@ -31,7 +32,6 @@ export default function Verificar({ actividadesVerificar }) {
             });
 
             if (response.data.success) {
-                // Actualizar el estado local solo después de una respuesta exitosa
                 setActividades((prevActividades) =>
                     prevActividades.map((actividad) =>
                         actividad.id === actividadId
@@ -45,6 +45,67 @@ export default function Verificar({ actividadesVerificar }) {
             }
         } catch (error) {
             toast.error('Error al actualizar la actividad.');
+        }
+    };
+
+    const handleFileUpload = async (actividadId, file, semestre = "General") => {
+        if (!file) return;
+
+        if (file.type !== 'application/pdf') {
+            toast.error('Solo se permiten archivos PDF.');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('actividad_id', actividadId);
+        formData.append('archivo', file);
+        formData.append('semestre', semestre);
+
+        try {
+            const response = await axios.post('/api/actividad-semestre/upload', formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
+
+            if (response.data.success) {
+                setActividades((prevActividades) =>
+                    prevActividades.map((actividad) =>
+                        actividad.id === actividadId
+                            ? { ...actividad, progresoUsuario: { ...actividad.progresoUsuario, archivo: response.data.filePath } }
+                            : actividad
+                    )
+                );
+                toast.success('Archivo subido correctamente.');
+            } else {
+                throw new Error(response.data.message || 'Error en la carga del archivo');
+            }
+        } catch (error) {
+            toast.error('Error al subir el archivo.');
+        }
+    };
+
+    const handleFileDelete = async (actividadId) => {
+        const confirmDelete = window.confirm('¿Estás seguro de que quieres eliminar este archivo?');
+        if (!confirmDelete) return;
+
+        try {
+            const response = await axios.delete(`/api/actividad-semestre/delete/${actividadId}/General`);
+
+            if (response.data.success) {
+                setActividades((prevActividades) =>
+                    prevActividades.map((actividad) =>
+                        actividad.id === actividadId
+                            ? { ...actividad, progresoUsuario: { ...actividad.progresoUsuario, archivo: null } }
+                            : actividad
+                    )
+                );
+                toast.success('Archivo eliminado correctamente.');
+            } else {
+                throw new Error(response.data.message || 'Error al eliminar el archivo');
+            }
+        } catch (error) {
+            toast.error('Error al eliminar el archivo.');
         }
     };
 
@@ -63,22 +124,17 @@ export default function Verificar({ actividadesVerificar }) {
                         <DialogDescription>Actividades de este ciclo:</DialogDescription>
                     </DialogHeader>
 
-                    <div className="grid grid-cols-1  gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {actividades.map((activity) => {
-                            const realizada = activity.progresoUsuario
-                                ? activity.progresoUsuario.realizado
-                                : false;
+                            const realizada = activity.progresoUsuario ? activity.progresoUsuario.realizado : false;
+                            const archivoSubido = activity.progresoUsuario && activity.progresoUsuario.archivo;
 
                             return (
-                                <Card key={activity.id} className="mb-4">
+                                <Card key={activity.id} className="mb-4 border border-gray-200 rounded-lg">
                                     <CardHeader className="py-2">
                                         <CardTitle>
-                                            <p className="font-medium text-base mb-2">
-                                                {activity.nombre}{activity.id}
-                                            </p>
-                                            <p className='text-muted-foreground text-sm'>
-                                                {activity.descripcion}
-                                            </p>
+                                            <p className="font-medium text-base mb-2">{activity.nombre}</p>
+                                            <p className="text-muted-foreground text-sm">{activity.descripcion}</p>
                                         </CardTitle>
                                         <div className="w-1/2">
                                             <span className="bg-[#FF7979] bg-opacity-10 text-[#FF7979] text-xs p-1 rounded-md truncate">
@@ -87,34 +143,81 @@ export default function Verificar({ actividadesVerificar }) {
                                         </div>
                                     </CardHeader>
 
-                                    <CardContent className="flex justify-between items-center px-10 mb-2">
-                                        <Progress
-                                            value={realizada ? 100 : 0}
-                                            className="w-[60%] h-1"
-                                            indicatorColor={realizada ? "bg-green-500" : "bg-red-500"}
-                                        />
-                                        <Checkbox
-                                            id={`checkbox-${activity.id}`}
-                                            checked={realizada}
-                                            onCheckedChange={(checked) => handleCheckboxChange(activity.id, checked)}
-                                        />
+                                    <CardContent className="pt-0">
+                                        <div className="flex justify-between items-center px-3 space-y-4">
+                                            <Progress value={realizada ? 100 : 0} className="w-[60%] h-1" />
+                                            <Checkbox
+                                                id={`checkbox-${activity.id}`}
+                                                checked={realizada}
+                                                onCheckedChange={(checked) => handleCheckboxChange(activity.id, checked)}
+                                            />
+                                        </div>
+                                        {/* Fechas de Inicio y Fin */}
+                                        <div className="flex justify-between items-center px-3 space-y-4">
+                                            {activity.fecha_inicio ? (
+                                                <span className="bg-secondary p-2 text-xs text-[#888DA7] rounded-md">
+                                                    Inicia: {new Date(activity.fecha_inicio).toLocaleDateString()}
+                                                </span>
+                                            ) : (
+                                                <span className="text-xs text-gray-400">Sin fecha de inicio</span>
+                                            )}
+                                            {activity.fecha_fin ? (
+                                                <span className="bg-secondary p-2 text-xs text-[#888DA7] rounded-md">
+                                                    Termina: {new Date(activity.fecha_fin).toLocaleDateString()}
+                                                </span>
+                                            ) : (
+                                                <span className="text-xs text-gray-400">Sin fecha de fin</span>
+                                            )}
+                                        </div>
                                     </CardContent>
 
-                                    <CardFooter className="flex justify-between mb-0 py-2">
-                                        {activity.fecha_inicio ? (
-                                            <span className="bg-secondary p-2 text-xs text-[#888DA7] rounded-md">
-                                               Inicia: {new Date(activity.fecha_inicio).toLocaleDateString()}
-                                            </span>
-                                        ) : (
-                                            <span className="text-xs text-gray-400">Sin fecha de inicio</span>
-                                        )}
-                                        {activity.fecha_fin ? (
-                                            <span className="bg-secondary p-2 text-xs text-[#888DA7] rounded-md">
-                                              Termina:  {new Date(activity.fecha_fin).toLocaleDateString()}
-                                            </span>
-                                        ) : (
-                                            <span className="text-xs text-gray-400">Sin fecha de fin</span>
-                                        )}
+                                    <CardFooter className="flex justify-between items-center mb-0 py-2">
+                                        <div className="w-full flex justify-between items-center">
+                                            {archivoSubido ? (
+                                                <>
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        asChild
+                                                        className="text-blue-500 hover:text-blue-600"
+                                                    >
+                                                        <a
+                                                            href={`/storage/${archivoSubido}`}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                        >
+                                                            <FileText className="w-4 h-4 mr-2" />
+                                                            Ver Archivo
+                                                        </a>
+                                                    </Button>
+                                                    <Button
+                                                        variant="destructive"
+                                                        size="sm"
+                                                        onClick={() => handleFileDelete(activity.id)}
+                                                    >
+                                                        <Trash2 className="w-4 h-4 mr-2" />
+                                                        Eliminar
+                                                    </Button>
+                                                </>
+                                            ) : (
+                                                <div className="w-full">
+                                                    <label
+                                                        htmlFor={`file-upload-${activity.id}`}
+                                                        className="cursor-pointer text-muted-foreground justify-center border p-2 rounded text-sm hover:bg-gray-200 transition flex items-center gap-1"
+                                                    >
+                                                        <Upload className="w-4 h-4" />
+                                                        <span>Subir Archivo</span>
+                                                    </label>
+                                                    <input
+                                                        id={`file-upload-${activity.id}`}
+                                                        type="file"
+                                                        accept="application/pdf"
+                                                        className="hidden"
+                                                        onChange={(e) => handleFileUpload(activity.id, e.target.files[0])}
+                                                    />
+                                                </div>
+                                            )}
+                                        </div>
                                     </CardFooter>
                                 </Card>
                             );

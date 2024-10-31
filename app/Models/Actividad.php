@@ -30,6 +30,9 @@ class Actividad extends Model
         'OTRO'
     ];
 
+
+
+    
      // Relación con ActividadSemestre
      public function actividadSemestres()
      {

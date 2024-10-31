@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 
 class ProgressController extends Controller
 {
+
+    //controla el progreso se cada ciclo mostrandolo en las card
     public function getProgress(Request $request)
     {
         $userId = auth()->id();

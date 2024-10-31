@@ -36,6 +36,7 @@ class DashboardController extends Controller
                     'fecha_fin' => $cronogramaUsuario?->fecha_fin ?? null,
                     'progresoUsuario' => $actividad->progresoUsuario ? [
                         'realizado' => $actividad->progresoUsuario->realizado,
+                        'archivo' => $actividad->progresoUsuario->archivo,
                     ] : null,
                 ];
             });
@@ -62,6 +63,7 @@ class DashboardController extends Controller
                     'fecha_fin' => $cronogramaUsuario?->fecha_fin ?? null,
                     'progresoUsuario' => $actividad->progresoUsuario ? [
                         'realizado' => $actividad->progresoUsuario->realizado,
+                        'archivo' => $actividad->progresoUsuario->archivo,
                     ] : null,
                 ];
             });

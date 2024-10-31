@@ -6,9 +6,11 @@ use App\Models\Actividad;
 use App\Models\ActividadSemestre;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class ActividadSemestreController extends Controller
 {
+    //Actualizar actividades
     public function apiUpdate(Request $request)
     {
         // Validación de los datos recibidos
@@ -83,26 +85,108 @@ class ActividadSemestreController extends Controller
         ]);
     }
 
-
+    //Activar actividad del actuar actuar y marcarla como true
     public function isActuarActivated()
-{
-    $userId = Auth::id();
+    {
+        $userId = Auth::id();
 
-    // Obtener la actividad "Actuar"
-    $actuarActividad = Actividad::where('ciclo', 'ACTUAR')->first();
+        // Obtener la actividad "Actuar"
+        $actuarActividad = Actividad::where('ciclo', 'ACTUAR')->first();
 
-    if (!$actuarActividad) {
-        return response()->json(['activated' => false, 'actividad_id' => null]);
+        if (!$actuarActividad) {
+            return response()->json(['activated' => false, 'actividad_id' => null]);
+        }
+
+        // Verificar si el usuario ha realizado la actividad "Actuar"
+        $actividadSemestre = ActividadSemestre::where('actividad_id', $actuarActividad->id)
+            ->where('user_id', $userId)
+            ->where('semestre', 'General')
+            ->first();
+
+        $activated = $actividadSemestre && $actividadSemestre->realizado;
+
+        return response()->json(['activated' => $activated, 'actividad_id' => $actuarActividad->id]);
     }
 
-    // Verificar si el usuario ha realizado la actividad "Actuar"
-    $actividadSemestre = ActividadSemestre::where('actividad_id', $actuarActividad->id)
-        ->where('user_id', $userId)
-        ->where('semestre', 'General')
-        ->first();
 
-    $activated = $actividadSemestre && $actividadSemestre->realizado;
+    //subir archivo
+    // Subir archivo por semestre
+    public function uploadFile(Request $request)
+    {
+        $request->validate([
+            'actividad_id' => 'required|exists:actividades,id',
+            'archivo' => 'required|mimes:pdf|max:2048', // Máximo 2MB
+            'semestre' => 'required|string|max:20',
+        ]);
 
-    return response()->json(['activated' => $activated, 'actividad_id' => $actuarActividad->id]);
-}
+        $userId = Auth::id();
+        $actividadId = $request->input('actividad_id');
+        $semestre = $request->input('semestre');
+
+        // Buscar la actividad para determinar a qué ciclo pertenece
+        $actividad = Actividad::findOrFail($actividadId);
+
+        // Asociar la actividad al usuario en la tabla actividad_responsable si no está asociada
+        $actividad->responsables()->syncWithoutDetaching([$userId]);
+
+        // Buscar o crear el registro en actividad_semestre
+        $actividadSemestre = ActividadSemestre::firstOrCreate(
+            [
+                'actividad_id' => $actividadId,
+                'user_id' => $userId,
+                'semestre' => $semestre,
+            ]
+        );
+
+        // Procesar y guardar el archivo
+        if ($request->hasFile('archivo')) {
+            // Eliminar el archivo anterior si existe
+            if ($actividadSemestre->archivo) {
+                Storage::disk('public')->delete($actividadSemestre->archivo);
+            }
+
+            $file = $request->file('archivo');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $filepath = $file->storeAs('archivos', $filename, 'public');
+
+            // Guardar la ruta del archivo en el modelo
+            $actividadSemestre->archivo = $filepath;
+            $actividadSemestre->save();
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Archivo subido correctamente.',
+            'filePath' => $actividadSemestre->archivo, // Enviamos la ruta del archivo al frontend
+        ]);
+    }
+
+    // Eliminar archivo por semestre
+    public function deleteFile($actividadId, $semestre)
+    {
+        $userId = Auth::id();
+
+        // Decodificar el semestre si contiene caracteres especiales
+        $semestre = urldecode($semestre);
+
+        // Buscar la actividad del semestre
+        $actividadSemestre = ActividadSemestre::where('actividad_id', $actividadId)
+            ->where('user_id', $userId)
+            ->where('semestre', $semestre)
+            ->first();
+
+        if (!$actividadSemestre || !$actividadSemestre->archivo) {
+            return response()->json(['success' => false, 'message' => 'Archivo no encontrado o no autorizado.'], 404);
+        }
+
+        // Eliminar el archivo del almacenamiento
+        Storage::disk('public')->delete($actividadSemestre->archivo);
+
+        // Actualizar el registro en la base de datos
+        $actividadSemestre->archivo = null;
+        $actividadSemestre->save();
+
+        return response()->json(['success' => true, 'message' => 'Archivo eliminado correctamente.']);
+    }
+
 }

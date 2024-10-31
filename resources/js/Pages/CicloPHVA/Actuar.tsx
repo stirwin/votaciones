@@ -52,9 +52,9 @@ export default function Actuar({ actividadesActuar }) {
                           <CantActividades />
                           
                         </div>
-                        <div className="grid grid-cols-1 h-96 ">
-                           {/* <CanActividadesMes /> */} 
-                        </div>
+                         {/* <div className="grid grid-cols-1 h-96 ">
+                          <CanActividadesMes /> 
+                        </div>*/} 
                     </TabsContent>
                 </Tabs>
             </div>
