@@ -5,7 +5,7 @@ use Illuminate\Http\Request;
 use App\Models\Actividad;
 use Gemini\Laravel\Facades\Gemini;
 use Illuminate\Support\Facades\Auth;
-
+use Illuminate\Support\Facades\Log;
 
 class ChatController extends Controller
 {
@@ -37,11 +37,10 @@ class ChatController extends Controller
         })->implode('; ');
 
         // 3. Crear un prompt detallado y efectivo para Gemini
-        $prompt = "Como experto en gestión de procesos educativos, por favor, elabora un informe detallado para mejorar la gestión de las aulas en el próximo semestre. Considera las siguientes actividades realizadas por el estudiante:
-
-        {$actividadesTexto}
-
-        En el informe, identifica las oportunidades de mejora, sugiere acciones concretas para cada actividad y explica cómo estas acciones contribuirán al desarrollo académico del estudiante.";
+        $prompt = "Eres un profesional experimentado en la identificación de oportunidades de mejora en la intervención de procesos en la gestión de los de aula, por favor, ayúdame a identificar oportunidades de mejora en la intervención de procesos en la gestión de los de aula.
+            Escribe un documento detallado de mejora para la gestión de los de aula en el siguiente semestre, considerando que estas son las actividades que se llevan a cabo durante el semestre:
+            {$actividadesTexto}
+            En el documento, identifica las oportunidades de mejora, sugiere acciones concretas para cada actividad y explica cómo estas acciones contribuirán al desarrollo académico del estudiante.";
 
         // 4. Utilizar la API de Gemini para generar el contenido
         try {
@@ -52,9 +51,9 @@ class ChatController extends Controller
             return response()->json(['text' => $generatedText]);
 
         } catch (\Exception $e) {
-            \log('error')::error('Error al generar el informe: ' . $e->getMessage());
+            Log::error('Error al generar el informe: ' . $e->getMessage());
             return response()->json(['error' => 'Error al generar el informe.'], 500);
         }
     }
-    
+
 }
