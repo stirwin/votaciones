@@ -127,7 +127,7 @@ class CicloPHVAController extends Controller
     public function getHacerStats()
     {
         try {
-            $userId = auth()->id();
+            $userId = Auth::id();
 
             // Obtener todas las actividades del ciclo "HACER" para el usuario actual
             $actividadesHacer = Actividad::where('ciclo', 'HACER')->get();
@@ -212,7 +212,7 @@ class CicloPHVAController extends Controller
     public function getCycleProgress()
     {
         try {
-            $userId = auth()->id();
+            $userId = Auth::id();
 
             // Definir los ciclos a calcular
             $ciclos = ['PLANEAR', 'HACER', 'VERIFICAR', 'ACTUAR'];
@@ -263,7 +263,7 @@ class CicloPHVAController extends Controller
     public function getHacerProgress()
     {
         try {
-            $userId = auth()->id();
+            $userId = Auth::id();
 
             // Obtener todas las actividades del ciclo "HACER"
             $actividadesHacer = Actividad::where('ciclo', 'HACER')->get();
@@ -311,7 +311,7 @@ class CicloPHVAController extends Controller
     public function getActividadesRealizadasPorCiclo()
     {
         try {
-            $userId = auth()->id();
+            $userId = Auth::id();
             $ciclos = ['PLANEAR', 'HACER', 'VERIFICAR', 'ACTUAR'];
 
             // Recorremos cada ciclo para contar las actividades realizadas
