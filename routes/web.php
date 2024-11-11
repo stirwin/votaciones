@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ActividadesController;
 use App\Http\Controllers\ActividadSemestreController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AlertsController;
 use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\ChatController;
@@ -24,14 +25,9 @@ use Inertia\Inertia;
 |
 */
 
-// Página de bienvenida
+// Redirigir la ruta raíz al login
 Route::get('/', function () {
-    return Inertia::render('Welcome', [
-        'canLogin'       => Route::has('login'),
-        'canRegister'    => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion'     => PHP_VERSION,
-    ]);
+    return redirect()->route('login');
 });
 
 /*
@@ -148,6 +144,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/', function () {
             return Inertia::render('Admin/AdminDashboard');
         })->name('admin.dashboard');
+        Route::get('/', [AdminController::class, 'dashboard'])->name('admin.dashboard');
 
         // Gestión de roles
         Route::resource('roles', RoleController::class)->except(['show']);

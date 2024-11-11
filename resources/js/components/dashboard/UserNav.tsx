@@ -1,33 +1,62 @@
-import NavLink from '@/components/NavLink';
-import ResponsiveNavLink from '@/components/ResponsiveNavLink';
 import { Link, usePage } from '@inertiajs/react';
-import { PropsWithChildren, ReactNode, useState } from 'react';
-import ApplicationLogo from '@/components/ApplicationLogo';
 import Dropdown from '@/components/Dropdown';
+import { User, LogOut, Settings } from 'lucide-react'; // Importar iconos
 
-export default function UserNav({
-    header,
-    children,
-}: PropsWithChildren<{ header?: ReactNode }>) {
+interface UserNavProps {
+    isMobile?: boolean;
+}
+
+export default function UserNav({ isMobile = false }: UserNavProps) {
     const user = usePage().props.auth.user;
 
-    const [showingNavigationDropdown, setShowingNavigationDropdown] =
-        useState(false);
+    const menuItems = [
+        {
+            label: 'Perfil',
+            href: route('profile.edit'),
+            icon: <User className="w-4 h-4 mr-2" />
+        },
+        {
+            label: 'Cerrar Sesión',
+            href: route('logout'),
+            method: 'post',
+            icon: <LogOut className="w-4 h-4 mr-2" />
+        }
+    ];
+
+    if (isMobile) {
+        return (
+            <div className="space-y-1">
+                {menuItems.map((item, index) => (
+                    <Link
+                        key={index}
+                        href={item.href}
+                        method={item.method}
+                        as="button"
+                        className="flex items-center w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md"
+                    >
+                        {item.icon}
+                        {item.label}
+                    </Link>
+                ))}
+            </div>
+        );
+    }
 
     return (
-        <div className="hidden sm:ms-6 sm:flex sm:items-center">
-        <div className="relative ms-3">
-            <Dropdown>
-                <Dropdown.Trigger>
-                    <span className="inline-flex rounded-md">
+        <div className="hidden sm:flex sm:items-center">
+            <div className="relative">
+                <Dropdown>
+                    <Dropdown.Trigger>
                         <button
                             type="button"
-                            className="inline-flex items-center rounded-md border border-transparent bg-white px-3 py-2 text-sm font-medium leading-4 text-gray-500 transition duration-150 ease-in-out hover:text-gray-700 focus:outline-none"
+                            className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150"
                         >
-                            {user.name}
-
+                            <span className="flex items-center">
+                                <User className="w-4 h-4 mr-2" />
+                                {user.name}
+                            </span>
                             <svg
-                                className="-me-0.5 ms-2 h-4 w-4"
+                                className="ml-2 -mr-0.5 h-4 w-4"
                                 xmlns="http://www.w3.org/2000/svg"
                                 viewBox="0 0 20 20"
                                 fill="currentColor"
@@ -39,25 +68,25 @@ export default function UserNav({
                                 />
                             </svg>
                         </button>
-                    </span>
-                </Dropdown.Trigger>
+                    </Dropdown.Trigger>
 
-                <Dropdown.Content>
-                    <Dropdown.Link
-                        href={route('profile.edit')}
-                    >
-                        Profile
-                    </Dropdown.Link>
-                    <Dropdown.Link
-                        href={route('logout')}
-                        method="post"
-                        as="button"
-                    >
-                        Log Out
-                    </Dropdown.Link>
-                </Dropdown.Content>
-            </Dropdown>
+                    <Dropdown.Content>
+                        {menuItems.map((item, index) => (
+                            <Dropdown.Link
+                                key={index}
+                                href={item.href}
+                                method={item.method}
+                                as="button"
+                            >
+                                <span className="flex items-center">
+                                    {item.icon}
+                                    {item.label}
+                                </span>
+                            </Dropdown.Link>
+                        ))}
+                    </Dropdown.Content>
+                </Dropdown>
+            </div>
         </div>
-    </div>
-    )
+    );
 }
