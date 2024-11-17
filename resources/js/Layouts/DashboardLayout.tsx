@@ -1,3 +1,5 @@
+// resources/js/Layouts/DashboardLayout.tsx
+
 import ApplicationLogo from '@/components/ApplicationLogo';
 import { Link, usePage } from '@inertiajs/react';
 import { ReactNode, useState } from 'react';
@@ -15,7 +17,7 @@ interface Props {
 export default function DashboardLayout({ header, children }: Props) {
     const { user, roles } = usePage().props.auth;
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    
+
     const isAdmin = roles?.includes('admin');
 
     return (
@@ -26,7 +28,7 @@ export default function DashboardLayout({ header, children }: Props) {
                         <ApplicationLogo className="block h-9 w-auto fill-current text-gray-800" />
                     </Link>
                     <h2 className="font-bold text-xl ml-4">TECNOPRO</h2>
-                    
+
                     {/* Navegación principal - visible en desktop, oculta en móvil */}
                     <div className="hidden md:flex">
                         <MainNav className="mx-6" />
@@ -37,14 +39,15 @@ export default function DashboardLayout({ header, children }: Props) {
                         {isAdmin && (
                             <Link
                                 href={route('admin.dashboard')}
-                                className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-[#FCB3AD] to-[#C6C7F8] text-white rounded-md hover:from-[#C6C7F8] hover:to-[#FCB3AD] transition-all duration-300"
+                                className="inline-flex items-center px-4 py-2 border rounded-md  transition-all duration-300"
                             >
                                 Panel Admin
                             </Link>
                         )}
+
                         <Alerts />
                         <UserNav />
-                        
+
                         {/* Botón de menú móvil */}
                         <button
                             onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -64,6 +67,14 @@ export default function DashboardLayout({ header, children }: Props) {
                 {isMenuOpen && (
                     <div className="md:hidden px-2 pt-2 pb-3 border-t">
                         <MainNav className="flex flex-col space-y-2" />
+                        {isAdmin && (
+                            <Link
+                                href={route('admin.dashboard')}
+                                className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50"
+                            >
+                                Panel Admin
+                            </Link>
+                        )}
                     </div>
                 )}
             </nav>
