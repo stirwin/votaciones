@@ -17,7 +17,7 @@ export default function Chat() {
             console.error('Error fetching data:', error);
         }
     };
-    
+
 
     useEffect(() => {
         fetchData();
@@ -36,8 +36,21 @@ export default function Chat() {
                 </div>
             ) : (
                 <div className='space-y-2'>
-                    {/* Puedes agregar aquí componentes Skeleton o un spinner de carga */}
-                    <p>Cargando informe...</p>
+                    <div className="py-4 mb-5 space-y-2">
+                        <Skeleton className='h-4 w-full' />
+                        <Skeleton className='h-4 w-full' />
+                        <Skeleton className='h-4 w-2/4' />
+                        <Skeleton className='h-4 w-3/4' />
+                        <Skeleton className='h-4 w-2/4' />
+                    </div>
+
+
+
+                    <Skeleton className='h-4 w-full' />
+                    <Skeleton className='h-4 w-full' />
+                    <Skeleton className='h-4 w-2/4' />
+                    <Skeleton className='h-4 w-3/4' />
+                    <Skeleton className='h-4 w-2/4' />
                 </div>
             )}
         </div>
