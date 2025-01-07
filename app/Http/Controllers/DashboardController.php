@@ -12,6 +12,10 @@ class DashboardController extends Controller
     public function index()
     {
         $userId = auth()->id();
+        $user = auth()->user(); // Obtén el objeto de usuario autenticado
+    
+        // Recupera los roles del usuario
+        $roles = $user->getRoleNames(); // Devuelve una colección de nombres de roles
     
         // Obtener actividades del ciclo 'PLANEAR' y verificar el progreso del usuario actual
         $actividadesPlanear = Actividad::where('ciclo', 'PLANEAR')
@@ -68,13 +72,14 @@ class DashboardController extends Controller
                 ];
             });
     
-    
-        // Renderizar la vista con los datos
+        // Renderizar la vista con los datos, incluyendo roles
         return Inertia::render('Dashboard', [
             'actividadesPlanear' => $actividadesPlanear,
             'actividadesVerificar' => $actividadesVerificar,
-           
+            'auth' => [
+                'user' => $user,
+                'roles' => $roles,
+            ],
         ]);
     }
-    
 }

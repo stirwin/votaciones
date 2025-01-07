@@ -20,6 +20,7 @@ export default function DashboardLayout({ header, children }: Props) {
 
     const isAdmin = roles?.includes('admin');
 
+    //console.log("informacion del roles: ",roles);
     return (
         <div className="flex-col md:flex">
             <nav className="border-b mb-4">
@@ -39,7 +40,7 @@ export default function DashboardLayout({ header, children }: Props) {
                         {isAdmin && (
                             <Link
                                 href={route('admin.dashboard')}
-                                className="inline-flex items-center px-4 py-2 border rounded-md  transition-all duration-300"
+                                className="bg-primary text-primary-foreground inline-flex items-center px-4 py-2 border rounded-md  transition-all duration-300"
                             >
                                 Panel Admin
                             </Link>
