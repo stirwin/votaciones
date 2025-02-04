@@ -12,88 +12,92 @@ class AlertsController extends Controller
     {
         try {
             // Obtener el año actual
-            $currentYear = Carbon::now()->year;
-            $today = Carbon::today();
+            $now = Carbon::now('America/Bogota');
+            $currentYear = $now->year;
+            $semester = $now->month <= 6 ? 1 : 2;
+            $academicPeriod = "{$currentYear}-{$semester}";
+            
 
-            // Definir los ciclos con fechas dinámicas basadas en el año actual
             $cycles = [
-                [
-                    'name' => 'PLANEAR',
-                    'start' => Carbon::createFromDate($currentYear, 7, 1),
-                    'end' => Carbon::createFromDate($currentYear, 8, 31),
+                $currentYear.'-1' => [
+                    [
+                        'name' => 'PLANEAR',
+                        'start' => Carbon::create($currentYear, 1, 1),
+                        'end' => Carbon::create($currentYear, 3, 31)
+                    ],
+                    [
+                        'name' => 'HACER',
+                        'start' => Carbon::create($currentYear, 4, 1),
+                        'end' => Carbon::create($currentYear, 6, 30)
+                    ]
                 ],
-                [
-                    'name' => 'HACER',
-                    'start' => Carbon::createFromDate($currentYear, 9, 1),
-                    'end' => Carbon::createFromDate($currentYear, 10, 31),
-                ],
-                [
-                    'name' => 'VERIFICAR',
-                    'start' => Carbon::createFromDate($currentYear, 11, 1),
-                    'end' => Carbon::createFromDate($currentYear, 11, 30),
-                ],
-                [
-                    'name' => 'ACTUAR',
-                    'start' => Carbon::createFromDate($currentYear, 12, 1),
-                    'end' => Carbon::createFromDate($currentYear, 12, 31),
-                ],
-                // Añade ciclos del próximo año si es necesario
+                $currentYear.'-2' => [
+                    [
+                        'name' => 'VERIFICAR',
+                        'start' => Carbon::create($currentYear, 7, 1),
+                        'end' => Carbon::create($currentYear, 9, 30)
+                    ],
+                    [
+                        'name' => 'ACTUAR',
+                        'start' => Carbon::create($currentYear, 10, 1),
+                        'end' => Carbon::create($currentYear, 12, 31)
+                    ]
+                ]
             ];
 
-            $currentCycle = null;
-            $nextCycle = null;
+            $currentSemesterCycles = $cycles[$academicPeriod] ?? [];
+        $currentCycle = null;
+        $nextCycle = null;
 
-            foreach ($cycles as $index => $cycle) {
-                if ($today->between($cycle['start'], $cycle['end'])) {
-                    $currentCycle = $cycle;
-                    $nextIndex = ($index + 1) % count($cycles);
-                    $nextCycle = $cycles[$nextIndex];
-                    break;
-                } elseif ($today->lessThan($cycle['start'])) {
-                    $nextCycle = $cycle;
-                    break;
-                }
+        foreach ($currentSemesterCycles as $index => $cycle) {
+            if ($now->between($cycle['start'], $cycle['end'])) {
+                $currentCycle = $cycle;
+                $nextCycle = $currentSemesterCycles[$index + 1] ?? null;
+                break;
+            } elseif ($now->lessThan($cycle['start'])) {
+                $nextCycle = $cycle;
+                break;
             }
-
-            if (!$currentCycle && !$nextCycle) {
-                $nextCycle = $cycles[0];
-            }
-
-            $userId = Auth::id();
-
-            // Ajustar las consultas utilizando 'responsables' en lugar de 'users'
-            $currentCycleActivities = $currentCycle ? Actividad::where('ciclo', $currentCycle['name'])
-                ->whereHas('responsables', function ($query) use ($userId) {
-                    $query->where('user_id', $userId);
-                })
-                ->get(['id', 'nombre']) : collect();
-
-            $nextCycleActivities = $nextCycle ? Actividad::where('ciclo', $nextCycle['name'])
-                ->whereHas('responsables', function ($query) use ($userId) {
-                    $query->where('user_id', $userId);
-                })
-                ->get(['id', 'nombre']) : collect();
-
-            // Formatear las fechas antes de enviarlas al frontend
-            if ($currentCycle) {
-                $currentCycle['start'] = $currentCycle['start']->format('Y-m-d');
-                $currentCycle['end'] = $currentCycle['end']->format('Y-m-d');
-            }
-
-            if ($nextCycle) {
-                $nextCycle['start'] = $nextCycle['start']->format('Y-m-d');
-                $nextCycle['end'] = $nextCycle['end']->format('Y-m-d');
-            }
-
-            return response()->json([
-                'currentCycle' => $currentCycle,
-                'nextCycle' => $nextCycle,
-                'currentCycleActivities' => $currentCycleActivities,
-                'nextCycleActivities' => $nextCycleActivities,
-            ]);
-        } catch (\Exception $e) {
-            \Log::error('Error en getCycleInfo: ' . $e->getMessage());
-            return response()->json(['message' => 'Error al obtener información del ciclo'], 500);
         }
+        if (!$currentCycle && !$nextCycle) {
+            $nextSemester = $semester === 1 ? $currentYear.'-2' : ($currentYear + 1).'-1';
+            $nextCycle = $cycles[$nextSemester][0] ?? null;
+        }
+
+        $userId = Auth::id();
+
+        $currentCycleActivities = $currentCycle ? Actividad::where('ciclo', $currentCycle['name'])
+            ->whereHas('responsables', function ($query) use ($userId) {
+                $query->where('user_id', $userId);
+            })
+            ->get(['id', 'nombre']) : collect();
+
+        $nextCycleActivities = $nextCycle ? Actividad::where('ciclo', $nextCycle['name'])
+            ->whereHas('responsables', function ($query) use ($userId) {
+                $query->where('user_id', $userId);
+            })
+            ->get(['id', 'nombre']) : collect();
+
+        $formatCycle = function ($cycle) {
+            if (!$cycle) return null;
+            return [
+                'name' => $cycle['name'],
+                'start' => $cycle['start']->format('Y-m-d'),
+                'end' => $cycle['end']->format('Y-m-d')
+            ];
+        };
+
+        return response()->json([
+            'currentCycle' => $formatCycle($currentCycle),
+            'nextCycle' => $formatCycle($nextCycle),
+            'academicPeriod' => $academicPeriod,
+            'currentCycleActivities' => $currentCycleActivities,
+            'nextCycleActivities' => $nextCycleActivities,
+            'currentTime' => $now->toDateTimeString()
+        ]);
+    } catch (\Exception $e) {
+        \Log::error('Error en getCycleInfo: ' . $e->getMessage());
+        return response()->json(['message' => 'Error al obtener información del ciclo'], 500);
     }
+}
 }
