@@ -24,6 +24,8 @@ class User extends Authenticatable
         'name',
         'username',
         'email',
+        'identificacion', 
+        'programa',       
         'username',
         'password',
     ];
@@ -69,5 +71,10 @@ class User extends Authenticatable
     public function actividades(): BelongsToMany
     {
         return $this->belongsToMany(Actividad::class, 'actividad_responsable', 'user_id', 'actividad_id');
+    }
+    
+    public function programas(): BelongsToMany
+    {
+        return $this->belongsToMany(Programa::class, 'user_programa', 'user_id', 'programa_id');
     }
 }

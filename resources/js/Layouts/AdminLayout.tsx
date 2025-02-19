@@ -42,9 +42,9 @@ export default function AdminLayout({ header, children }: Props) {
                 />
               </svg>
             </button>
-            <Link href="/">
-              <ApplicationLogo className="block h-9 w-auto fill-current text-gray-800" />
-            </Link>
+            <Link className='w-12 h-10' href="/">
+                    <img src="proAula2.png" alt="" />
+                    </Link>
             <h2 className="font-bold text-xl ml-4">GESTIÓN PDA</h2>
           </div>
           <div className="flex items-center space-x-4">

@@ -49,7 +49,8 @@ class Actividad extends Model
   
     public function responsables(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'actividad_responsable', 'actividad_id', 'user_id');
+        return $this->belongsToMany(User::class, 'actividad_responsable', 'actividad_id', 'user_id')
+        ->withPivot('programa_id');
     }
 
     /**

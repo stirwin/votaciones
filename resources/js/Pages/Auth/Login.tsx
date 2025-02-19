@@ -5,8 +5,9 @@ import PrimaryButton from '@/components/PrimaryButton';
 import TextInput from '@/components/TextInput';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { FormEventHandler } from 'react';
+import { FormEventHandler, useState } from 'react';
 import { LockKeyhole, User } from 'lucide-react';
+import { GoogleReCaptchaProvider, GoogleReCaptcha } from 'react-google-recaptcha-v3';
 
 export default function Login({
     status,
@@ -21,6 +22,8 @@ export default function Login({
         remember: false,
     });
 
+    const [recaptchaReady, setRecaptchaReady] = useState(false);
+
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
         post(route('login'), {
@@ -29,8 +32,20 @@ export default function Login({
     };
 
     return (
+        <GoogleReCaptchaProvider 
+    reCaptchaKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
+    language="es"
+    useRecaptchaNet={true}
+    useEnterprise={false}
+    scriptProps={{
+        async: true,
+        defer: true,
+        appendTo: 'body',
+        nonce: undefined
+    }}
+>
         <GuestLayout>
-            <Head title="Iniciar Sesión | TECNOPRO" />
+            <Head title="Iniciar Sesión | PROAULA" />
 
             <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
                 <div className="w-full max-w-md">
@@ -38,13 +53,13 @@ export default function Login({
                         {/* Logo y Título */}
                         <div className="text-center mb-8">
                             <div className="flex justify-center mb-4">
-                                <div className="w-16 h-16 bg-gradient-to-r from-[#FCB3AD] to-[#C6C7F8] rounded-lg flex items-center justify-center">
-                                    <span className="text-2xl font-bold text-white">TP</span>
+                                <div className="w-[130px] h-[130px] rounded-lg flex items-center justify-center">
+                                    <img src="proAula2.png" alt="" />
                                 </div>
                             </div>
-                            <h1 className="text-3xl font-bold text-gray-900 mb-2">TECNOPRO</h1>
+                           
                             <p className="text-sm text-gray-600">
-                                Sistema de Gestión del Ciclo PHVA
+                                Sistema de Gestión a través del Ciclo PHVA
                             </p>
                         </div>
 
@@ -93,6 +108,7 @@ export default function Login({
                                 </div>
                                 <InputError message={errors.password} className="mt-1" />
                             </div>
+                     
 
                             <div className="flex items-center justify-between">
                                 <label className="flex items-center">
@@ -118,7 +134,7 @@ export default function Login({
                             </div>
 
                             <PrimaryButton
-                                className="w-full justify-center bg-gradient-to-r from-[#FCB3AD] to-[#C6C7F8] hover:from-[#C6C7F8] hover:to-[#FCB3AD] transition-all duration-300"
+                                className="w-full justify-center bg-[#2A4365] hover:from-[#2A4365] hover:to-[#FCB3AD] transition-all duration-300"
                                 disabled={processing}
                             >
                                 {processing ? 'Iniciando sesión...' : 'Iniciar Sesión'}
@@ -127,10 +143,11 @@ export default function Login({
                     </div>
 
                     <div className="text-center mt-6 text-sm text-gray-600">
-                        © {new Date().getFullYear()} TECNOPRO. Todos los derechos reservados.
+                        {new Date().getFullYear()} PROAULA. Todos los derechos reservados.
                     </div>
                 </div>
             </div>
         </GuestLayout>
+        </GoogleReCaptchaProvider>
     );
 }

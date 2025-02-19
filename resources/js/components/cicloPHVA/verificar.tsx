@@ -20,15 +20,25 @@ import toast from 'react-hot-toast';
 import axios from 'axios';
 import { FileText, Trash2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Actividad } from '@/types/types';
 
-export default function Verificar({ actividadesVerificar }) {
+
+// Definición de props para el componente, incluyendo el programa activo
+interface VerificarProps {
+    actividadesVerificar: Actividad[];
+    programaActivo: number;
+}
+
+export default function Verificar({ actividadesVerificar, programaActivo }: VerificarProps) {
     const [actividades, setActividades] = useState(actividadesVerificar);
 
-    const handleCheckboxChange = async (actividadId, checked) => {
+    const handleCheckboxChange = async (actividadId: number, checked: boolean) => {
         try {
             const response = await axios.post('/api/actividad-semestre/update', {
                 actividad_id: actividadId,
                 realizado: checked,
+                //enviar el id del programa activo
+                programa_id: programaActivo,
             });
 
             if (response.data.success) {
@@ -48,7 +58,7 @@ export default function Verificar({ actividadesVerificar }) {
         }
     };
 
-    const handleFileUpload = async (actividadId, file, semestre = "General") => {
+    const handleFileUpload = async (actividadId: number, file: File, semestre = "General") => {
         if (!file) return;
 
         if (file.type !== 'application/pdf') {
@@ -57,10 +67,10 @@ export default function Verificar({ actividadesVerificar }) {
         }
 
         const formData = new FormData();
-        formData.append('actividad_id', actividadId);
+        formData.append('actividad_id', actividadId.toString());
         formData.append('archivo', file);
         formData.append('semestre', semestre);
-
+        formData.append('programa_id', programaActivo.toString());
         try {
             const response = await axios.post('/api/actividad-semestre/upload', formData, {
                 headers: {
@@ -85,7 +95,7 @@ export default function Verificar({ actividadesVerificar }) {
         }
     };
 
-    const handleFileDelete = async (actividadId) => {
+    const handleFileDelete = async (actividadId: number) => {
         const confirmDelete = window.confirm('¿Estás seguro de que quieres eliminar este archivo?');
         if (!confirmDelete) return;
 

@@ -10,6 +10,7 @@ use App\Http\Controllers\CicloPHVAController;
 use App\Http\Controllers\CronogramasController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProgramaController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController;
 use Illuminate\Foundation\Application;
@@ -156,6 +157,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
         Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
         Route::post('users/{user}/assign-role', [UserController::class, 'assignRole'])->name('users.assignRole');
+
+        //Gestion de programas
+        Route::get('programas', [ProgramaController::class, 'index'])->name('programas.index');
+        Route::post('programas', [ProgramaController::class, 'store'])->name('programas.store');
+        Route::put('programas/{programa}', [ProgramaController::class, 'update'])->name('programas.update');
+        Route::delete('programas/{programa}', [ProgramaController::class, 'destroy'])->name('programas.destroy');
+       
     });
 });
 
@@ -186,6 +194,16 @@ Route::middleware(['auth'])->get('/api/cycle-info', [AlertsController::class, 'g
 Route::middleware(['auth'])->post('/api/chat', [ChatController::class, 'generateReport'])->name('chat.generate');
 
 
+/*
+|--------------------------------------------------------------------------
+| Rutas de PARA EL CAMBIO DE PROGRAMA
+|--------------------------------------------------------------------------
+|
+| Aquí se incluyen las rutas para el cambio de programa.
+|
+*/
 
+
+Route::post('/cambiar-programa', [ProgramaController::class, 'changeActive'])->name('programa.changeActive');
 
 require __DIR__ . '/auth.php';

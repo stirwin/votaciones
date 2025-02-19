@@ -20,7 +20,9 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 
-export default function HacerID({ actividad, actividadSemestres, cronograma }) {
+export default function HacerID({ actividad, actividadSemestres, cronograma, programaActivo }) {
+    console.log("Programa Activo en HacerID.tsx:", programaActivo);
+
     const [semestres, setSemestres] = useState(actividadSemestres);
 
     const handleCheckboxChange = async (semestre, checked) => {
@@ -35,6 +37,7 @@ export default function HacerID({ actividad, actividadSemestres, cronograma }) {
                 actividad_id: actividad.id,
                 realizado: checked,
                 semestre: semestre,
+                programa_id: programaActivo,
             });
 
             if (response.data.success) {
@@ -44,7 +47,6 @@ export default function HacerID({ actividad, actividadSemestres, cronograma }) {
             }
         } catch (error) {
             toast.error('Error al actualizar la actividad.');
-            // Revert the state if there's an error
             setSemestres(prevSemestres =>
                 prevSemestres.map(s =>
                     s.semestre === semestre ? { ...s, realizado: !checked } : s
@@ -64,6 +66,7 @@ export default function HacerID({ actividad, actividadSemestres, cronograma }) {
         const formData = new FormData();
         formData.append('actividad_id', actividad.id);
         formData.append('semestre', semestre);
+        formData.append('programa_id', programaActivo);
         formData.append('archivo', file);
 
         try {
@@ -93,8 +96,7 @@ export default function HacerID({ actividad, actividadSemestres, cronograma }) {
         if (!confirmDelete) return;
     
         try {
-            // Codificar el semestre para incluirlo en la URL
-            const response = await axios.delete(`/api/actividad-semestre/delete/${actividad.id}/${encodeURIComponent(semestre)}`);
+            const response = await axios.delete(`/api/actividad-semestre/delete/${actividad.id}/${encodeURIComponent(semestre)}?programa_id=${programaActivo}`);
     
             if (response.data.success) {
                 setSemestres(prevSemestres =>

@@ -4,49 +4,64 @@ namespace App\Http\Controllers;
 
 use App\Models\Actividad;
 use App\Models\ActividadSemestre;
+use App\Models\Programa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class CicloPHVAController extends Controller
 {
-    public function hacer()
+    public function hacer(Request $request)
     {
+        // Si llega un parámetro por query, actualizamos la sesión.
+        $programaActivo = $request->query('programa_id', session('programa_id', 1));
+        $programaActivo = is_numeric($programaActivo) ? (int) $programaActivo : 1;
+        session(['programa_id' => $programaActivo]);
+        \Log::info("CicloHacer - Programa Activo en hacer(): " . $programaActivo);
+
         // Obtener todas las actividades del ciclo "HACER"
         $actividadesHacer = Actividad::where('ciclo', 'HACER')->get();
 
-        // Renderizar la vista de Inertia con las actividades de "Hacer"
+        // Obtener los programas del usuario autenticado (o todos)
+        $user = auth()->user();
+        $programasUsuario = $user->programas; 
+
         return Inertia::render('CicloPHVA/Hacer', [
             'actividadesHacer' => $actividadesHacer,
+            'programaActivo'   => $programaActivo,
+            'programas'        => $programasUsuario,
         ]);
     }
-    // app/Http/Controllers/CicloPHVAController.php
 
     public function getProgresoActividadesHacer()
     {
         try {
             $userId = auth()->id();
+            $programaActivo = session('programa_id', '1');
+            \Log::info("getProgresoActividadesHacer - Programa Activo: " . $programaActivo);
 
             // Obtener todas las actividades del ciclo "HACER"
             $actividadesHacer = Actividad::where('ciclo', 'HACER')->get();
 
-            $actividadesConProgreso = $actividadesHacer->map(function ($actividad) use ($userId) {
-                $totalSemestres = 10; //  10 semestres por actividad
+            $actividadesConProgreso = $actividadesHacer->map(function ($actividad) use ($userId, $programaActivo) {
+                $totalSemestres = 10; // 10 semestres por actividad
 
+                // Filtrar los semestres completados para el programa activo
                 $semestresCompletados = ActividadSemestre::where('actividad_id', $actividad->id)
                     ->where('user_id', $userId)
+                    ->where('programa_id', $programaActivo)
                     ->where('realizado', true)
                     ->count();
 
                 $completionRate = ($semestresCompletados / $totalSemestres) * 100;
 
                 return [
-                    'id' => $actividad->id,
-                    'nombre' => $actividad->nombre,
-                    'descripcion' => $actividad->descripcion,
+                    'id'                   => $actividad->id,
+                    'nombre'               => $actividad->nombre,
+                    'descripcion'          => $actividad->descripcion,
                     'semestresCompletados' => $semestresCompletados,
-                    'totalSemestres' => $totalSemestres,
-                    'completionRate' => round($completionRate, 2),
+                    'totalSemestres'       => $totalSemestres,
+                    'completionRate'       => round($completionRate, 2),
                 ];
             });
 
@@ -57,32 +72,54 @@ class CicloPHVAController extends Controller
         }
     }
 
-
     public function actuar()
     {
-        // Obtener todas las actividades del ciclo "ACTUAR"
-        $actividadesActuar = Actividad::where('ciclo', 'ACTUAR')->get();
-
-        // Renderizar la vista de Inertia con las actividades de "Actuar"
+        // Obtener la actividad del ciclo "ACTUAR"
+        $actividadActuar = Actividad::where('ciclo', 'ACTUAR')->first();
+        $user = auth()->user();
+        $programasUsuario = $user->programas;
+        
+        // Armar el arreglo de resúmenes para cada programa del usuario.
+        $resumenes = [];
+        foreach ($programasUsuario as $programa) {
+            $summaryRow = ActividadSemestre::where('actividad_id', $actividadActuar->id)
+                ->where('user_id', $user->id)
+                ->where('programa_id', $programa->id)
+                ->where('semestre', 'General')
+                ->first();
+            $resumenes[] = [
+                'programa_id' => $programa->id,
+                'programa'    => $programa->nombre,
+                'archivo'     => $summaryRow ? $summaryRow->archivo : null,
+                'realizado'   => $summaryRow ? $summaryRow->realizado : false,
+            ];
+        }
+        
         return Inertia::render('CicloPHVA/Actuar', [
-            'actividadesActuar' => $actividadesActuar,
+            'actividadesActuar' => $actividadActuar,
+            'resumenes'         => $resumenes,
         ]);
     }
 
     // Nuevo método para mostrar la actividad detallada
     public function mostrarActividadHacer($id)
     {
-        // Obtener la actividad por ID y ciclo "HACER", incluyendo los cronogramas del usuario actual
-        $actividad = Actividad::with(['cronogramas' => function ($query) {
-            $query->where('user_id', auth()->id());
+        $programaActivo = session('programa_id', '');
+        \Log::info("mostrarActividadHacer - Programa Activo: " . $programaActivo);
+
+        // Obtener la actividad por ID y ciclo "HACER", filtrando también por el programa activo en los cronogramas
+        $actividad = Actividad::with(['cronogramas' => function ($query) use ($programaActivo) {
+            $query->where('user_id', auth()->id())
+                  ->where('programa_id', $programaActivo);
         }])
             ->where('id', $id)
             ->where('ciclo', 'HACER')
             ->firstOrFail();
 
-        // Obtener los semestres asociados a esta actividad para el usuario actual
+        // Obtener los semestres asociados a esta actividad para el usuario actual y el programa activo
         $actividadSemestres = ActividadSemestre::where('actividad_id', $id)
             ->where('user_id', auth()->id())
+            ->where('programa_id', $programaActivo)
             ->get();
 
         // Crear una lista de semestres con su estado de realización
@@ -107,60 +144,54 @@ class CicloPHVAController extends Controller
             $actividadSemestresData[] = [
                 'semestre' => $semestre,
                 'realizado' => $semestreData ? $semestreData->realizado : false,
-                'archivo' => $semestreData ? $semestreData->archivo : null,
+                'archivo'   => $semestreData ? $semestreData->archivo : null,
             ];
         }
 
-        // Obtener el cronograma del usuario actual relacionado con la actividad
+        // Obtener el cronograma del usuario actual relacionado con la actividad y el programa activo
         $cronograma = $actividad->cronogramas->first();
 
-        // Renderizar la vista con los datos de la actividad, los semestres y el cronograma
         return Inertia::render('CicloPHVA/HacerID', [
-            'actividad' => $actividad,
-            'actividadSemestres' => $actividadSemestresData,
-            'cronograma' => $cronograma,
+            'actividad'           => $actividad,
+            'actividadSemestres'  => $actividadSemestresData,
+            'cronograma'          => $cronograma,
+            'programaActivo'      => $programaActivo,
         ]);
     }
-
-
 
     public function getHacerStats()
     {
         try {
             $userId = Auth::id();
+            $programaActivo = session('programa_id', '');
+            \Log::info("getHacerStats - Programa Activo: " . $programaActivo);
 
-            // Obtener todas las actividades del ciclo "HACER" para el usuario actual
+            // Obtener todas las actividades del ciclo "HACER"
             $actividadesHacer = Actividad::where('ciclo', 'HACER')->get();
-
-            // Total de actividades en el ciclo "HACER"
             $totalActivities = $actividadesHacer->count();
-
-            // Obtener los IDs de las actividades del ciclo "HACER"
             $actividadIds = $actividadesHacer->pluck('id');
 
-            // Contar los semestres completados por el usuario en el ciclo "HACER"
+            // Filtrar los semestres completados para el programa activo
             $completedSemesters = ActividadSemestre::whereIn('actividad_id', $actividadIds)
                 ->where('user_id', $userId)
+                ->where('programa_id', $programaActivo)
                 ->where('realizado', true)
                 ->count();
 
-            // Total de semestres (10 semestres por cada actividad en el ciclo "HACER")
-            $totalSemesters = $totalActivities * 10;
-
-            // Porcentaje de completitud
+            $totalSemesters = $totalActivities * 10; // 10 semestres por actividad
             $completionRate = $totalSemesters > 0 ? ($completedSemesters / $totalSemesters) * 100 : 0;
 
             return response()->json([
-                'totalActivities' => $totalActivities,
+                'totalSemesters'     => $totalSemesters,
                 'completedSemesters' => $completedSemesters,
-                'totalSemesters' => $totalSemesters,
-                'completionRate' => round($completionRate, 2),
+                'completionRate'     => round($completionRate, 2),
             ]);
         } catch (\Exception $e) {
-            \Log::error('Error al obtener estadísticas de "Hacer": ' . $e->getMessage());
-            return response()->json(['message' => 'Error al obtener estadísticas'], 500);
+            \Log::error('Error al obtener el progreso de HACER: ' . $e->getMessage());
+            return response()->json(['message' => 'Error al obtener el progreso de HACER'], 500);
         }
     }
+
     public function getActuarStats()
     {
         try {
@@ -203,8 +234,6 @@ class CicloPHVAController extends Controller
             return response()->json(['message' => 'Error al obtener estadísticas de "Actuar"'], 500);
         }
     }
-
-
 
     //GRAFICAS DEL ACTUAR
 

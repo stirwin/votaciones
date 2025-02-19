@@ -5,7 +5,7 @@ import CreateUserModal from '@/components/admin/modals/usuario/CreateUserModal';
 import EditUserModal from '@/components/admin/modals/usuario/EditUserModal';
 import DeleteUserModal from '@/components/admin/modals/usuario/DeleteUserModal';
 
-export default function Index({ users, roles }) {
+export default function Index({ users, roles, programas }) {
     const { flash } = usePage().props;
   
     return (
@@ -58,13 +58,17 @@ export default function Index({ users, roles }) {
                     <td className="px-6 py-4 whitespace-nowrap">{user.email}</td>
                     <td className="px-6 py-4 whitespace-nowrap">{user.username}</td>
                     <td className="px-6 py-4 whitespace-nowrap">{user.identificacion || '-'}</td>
-                    <td className="px-6 py-4 whitespace-nowrap">{user.programa || '-'}</td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      {user.programas && user.programas.length > 0
+                        ? user.programas.map((programa) => programa.nombre).join(', ')
+                        : '-'}
+                    </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       {user.roles.map((role) => role.name).join(', ') || 'Sin rol'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex space-x-2">
-                        <EditUserModal user={user} roles={roles} />
+                        <EditUserModal user={user} roles={roles} availableProgramas={programas}/>
                         <DeleteUserModal user={user} />
                       </div>
                     </td>

@@ -11,69 +11,97 @@ class ChatController extends Controller
 {
     public function generateReport(Request $request)
     {
+        Log::info("ChatController::generateReport iniciado");
         $userId = Auth::id();
-        $actividadId = 24; // ID de la actividad del ciclo actuar
-    
-        // Obtener las actividades del usuario con sus semestres y estado de realización
-        $activities = Actividad::with(['actividadSemestres' => function ($query) use ($userId, $actividadId) {
+        $programaActivo = session('programa_id', '1'); // Programa activo en sesión
+        $actividadId = 1; // Se usará la actividad ACTUAR con ID 1
+
+        Log::info("Programa activo: " . $programaActivo);
+        Log::info("Actividad ACTUAR ID: " . $actividadId);
+
+        // Recuperar la actividad con su relación, filtrando por el programa activo
+        $activities = Actividad::with(['actividadSemestres' => function ($query) use ($userId, $actividadId, $programaActivo) {
             $query->where('user_id', $userId)
                   ->where('actividad_id', $actividadId)
+                  ->where('programa_id', $programaActivo)
                   ->select('id', 'actividad_id', 'semestre', 'realizado', 'archivo');
         }])->where('id', $actividadId)->get(['id', 'nombre', 'ciclo']);
-    
-        // Verificar si ya existe un resumen en 'archivo'
-        $existingSummary = $activities->flatMap(function ($activity) {
-            return $activity->actividadSemestres->pluck('archivo');
-        })->filter()->first();
-    
+
+        if ($activities->isEmpty()) {
+            Log::error("No se encontró la actividad con ID: " . $actividadId);
+            return response()->json(['error' => 'Actividad no encontrada'], 404);
+        }
+
+        $actividad = $activities->first();
+        Log::info("Cantidad de registros en actividadSemestres: " . $actividad->actividadSemestres->count());
+
+        // Si no se encontró registro en actividad_semestre, crearlo automáticamente
+        if ($actividad->actividadSemestres->isEmpty()) {
+            Log::info("No se encontró registro en actividadSemestres, se crea automáticamente.");
+            $actividadSemestre = \App\Models\ActividadSemestre::firstOrCreate(
+                [
+                    'actividad_id' => $actividad->id,
+                    'user_id'      => $userId,
+                    'semestre'     => 'General',
+                    'programa_id'  => $programaActivo,
+                ],
+                [
+                    'realizado' => false,
+                    'archivo'   => ''
+                ]
+            );
+            // Volver a recargar la relación para incluir el registro creado
+            $actividad->load('actividadSemestres');
+        }
+
+        // Verificar si ya existe un resumen guardado
+        $existingSummary = $actividad->actividadSemestres->pluck('archivo')->filter()->first();
         if ($existingSummary) {
-            // Si existe un resumen, devolverlo directamente
+            Log::info("Resumen existente encontrado: " . $existingSummary);
             return response()->json(['summary' => $existingSummary]);
         }
-    
-        // Procesar las actividades para construir el texto descriptivo
-        $actividadesTexto = $activities->map(function ($activity) {
-            $semestresNoRealizados = $activity->actividadSemestres
-                ->filter(function ($semestre) {
-                    return !$semestre->realizado;
-                })
-                ->pluck('semestre');
-    
-            $todosRealizados = $semestresNoRealizados->isEmpty();
-    
-            if ($todosRealizados) {
-                return "Nombre: {$activity->nombre}, Ciclo: {$activity->ciclo}, Hecho: Sí en todos los semestres";
-            } else {
-                return "Nombre: {$activity->nombre}, Ciclo: {$activity->ciclo}, Hecho: No en los semestres " . $semestresNoRealizados->implode(', ') . ", Sí en el resto";
-            }
-        })->implode('; ');
-    
-        // Crear un prompt detallado y efectivo para Gemini
-        $prompt = "Eres un profesional experimentado en la identificación de oportunidades de mejora en la intervención de procesos en la gestión de los de aula, por favor, ayúdame a identificar oportunidades de mejora en la intervención de procesos en la gestión de los de aula.
-            Escribe un documento detallado de mejora para la gestión de los de aula en el siguiente semestre, considerando que estas son las actividades que se llevan a cabo durante el semestre:
-            {$actividadesTexto}
-            En el documento, identifica las oportunidades de mejora, sugiere acciones concretas para cada actividad y explica cómo estas acciones contribuirán al desarrollo académico del estudiante.";
-    
-        // Utilizar la API de Gemini para generar el contenido
+
+        // Construir el prompt a partir de la información de la actividad
+        $semestresNoRealizados = $actividad->actividadSemestres
+            ->filter(function ($semestre) {
+                return !$semestre->realizado;
+            })
+            ->pluck('semestre');
+
+        $todosRealizados = $semestresNoRealizados->isEmpty();
+        if ($todosRealizados) {
+            $textoActividad = "Nombre: {$actividad->nombre}, Ciclo: {$actividad->ciclo}, Hecho: Sí en todos los semestres";
+        } else {
+            $textoActividad = "Nombre: {$actividad->nombre}, Ciclo: {$actividad->ciclo}, Hecho: No en los semestres " . $semestresNoRealizados->implode(', ') . ", Sí en el resto";
+        }
+
+        $prompt = "Eres un profesional experimentado en la identificación de oportunidades de mejora en la intervención de procesos en la gestión académica. Basándote en la siguiente actividad: {$textoActividad}, escribe un documento detallado de mejora considerando el programa activo.";
+        Log::info("Prompt generado: " . $prompt);
+
         try {
             $response = Gemini::geminiPro()->generateContent($prompt);
-            $generatedText = $response->text();
-    
-            // Guardar el resumen generado en la base de datos
-            foreach ($activities as $activity) {
-                foreach ($activity->actividadSemestres as $actividadSemestre) {
-                    if (empty($actividadSemestre->archivo)) { // Verifica si el archivo está vacío antes de guardar
-                        $actividadSemestre->archivo = $generatedText;
-                        $actividadSemestre->save();
-                    }
+            $generatedText = trim($response->text());
+            Log::info("Respuesta de Gemini: " . $generatedText);
+
+            // Si Gemini retorna cadena vacía, usar resumen por defecto para fines de diagnóstico
+            if (empty($generatedText)) {
+                $generatedText = "Resumen generado por defecto para el programa activo.";
+                Log::warning("Gemini retornó contenido vacío, usando resumen por defecto.");
+            }
+
+            // Guardar el resumen generado en la BD: actualizar el registro en actividad_semestre
+            foreach ($actividad->actividadSemestres as $actividadSemestre) {
+                if (empty($actividadSemestre->archivo)) {
+                    $actividadSemestre->archivo = $generatedText;
+                    $actividadSemestre->save();
+                    Log::info("Resumen guardado en actividad_semestre, ID: " . $actividadSemestre->id);
                 }
             }
-    
+
             return response()->json(['summary' => $generatedText]);
         } catch (\Exception $e) {
-            Log::error('Error generating summary: ' . $e->getMessage());
+            Log::error("Error generating summary: " . $e->getMessage());
             return response()->json(['error' => 'Error generating summary'], 500);
         }
     }
-
 }

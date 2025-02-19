@@ -18,13 +18,13 @@ class AdminController extends Controller
         $totalUsers = User::count();
         $totalRoles = ModelsRole::count();
         $totalActivities = Actividad::count();
-    
+
         $stats = [
             'totalUsers' => $totalUsers,
             'totalRoles' => $totalRoles,
             'totalActivities' => $totalActivities,
         ];
-    
+
         // Obtener usuarios registrados para el filtro
         $allUsers = User::orderBy('name')->get()->map(function ($user) {
             return [
@@ -32,36 +32,38 @@ class AdminController extends Controller
                 'name' => $user->name,
             ];
         });
-    
+
         // Obtener actividad reciente
         $query = ActividadSemestre::with(['user', 'actividad'])
             ->orderBy('created_at', 'desc');
-    
-        // Modificar el filtro por usuario
-        if ($request->input('user_id')) {
+
+        // Filtrar por usuario si se especifica
+        if ($request->filled('user_id') && $request->input('user_id') !== 'all') {
             $query->where('user_id', $request->input('user_id'));
         }
-    
-        // Ajustar el límite
-        $recentActivities = $query
-            ->when(!$request->input('user_id'), function($q) {
-                return $q->take(10);
-            })
-            ->get()
-            ->map(function ($activity) {
-                return [
-                    'id' => $activity->id,
-                    'description' => $activity->actividad->nombre,
-                    'ciclo' => $activity->actividad->ciclo,
-                    'realizado' => $activity->realizado,
-                    'created_at' => $activity->created_at->format('d/m/Y H:i'),
-                    'user' => [
-                        'id' => $activity->user->id,
-                        'name' => $activity->user->name,
-                    ],
-                ];
+
+        // Filtrar por ciclo si se especifica
+        if ($request->filled('ciclo') && $request->input('ciclo') !== 'all') {
+            $query->whereHas('actividad', function ($q) use ($request) {
+                $q->where('ciclo', $request->input('ciclo'));
             });
-    
+        }
+
+        $recentActivities = $query->get()->map(function ($activity) {
+            return [
+                'id' => $activity->id,
+                'description' => $activity->actividad->nombre,
+                'ciclo' => $activity->actividad->ciclo,
+                'realizado' => $activity->realizado,
+                'archivo' => $activity->archivo,
+                'created_at' => $activity->created_at->format('d/m/Y H:i'),
+                'user' => [
+                    'id' => $activity->user->id,
+                    'name' => $activity->user->name,
+                ],
+            ];
+        });
+
         // Obtener usuarios registrados para la tabla
         $users = User::with('roles')->get()->map(function ($user) {
             return [
@@ -71,42 +73,42 @@ class AdminController extends Controller
                 'role' => $user->roles->pluck('name')->join(', '),
             ];
         });
-    
+
         // Datos para gráfica de actividades por ciclo
         $actividadesPorCiclo = [
             [
                 'ciclo' => 'PLANEAR',
-                'completadas' => ActividadSemestre::whereHas('actividad', function($q) {
+                'completadas' => ActividadSemestre::whereHas('actividad', function ($q) {
                     $q->where('ciclo', 'PLANEAR');
                 })->where('realizado', true)->count(),
-                'pendientes' => ActividadSemestre::whereHas('actividad', function($q) {
+                'pendientes' => ActividadSemestre::whereHas('actividad', function ($q) {
                     $q->where('ciclo', 'PLANEAR');
                 })->where('realizado', false)->count(),
             ],
             [
                 'ciclo' => 'HACER',
-                'completadas' => ActividadSemestre::whereHas('actividad', function($q) {
+                'completadas' => ActividadSemestre::whereHas('actividad', function ($q) {
                     $q->where('ciclo', 'HACER');
                 })->where('realizado', true)->count(),
-                'pendientes' => ActividadSemestre::whereHas('actividad', function($q) {
+                'pendientes' => ActividadSemestre::whereHas('actividad', function ($q) {
                     $q->where('ciclo', 'HACER');
                 })->where('realizado', false)->count(),
             ],
             [
                 'ciclo' => 'VERIFICAR',
-                'completadas' => ActividadSemestre::whereHas('actividad', function($q) {
+                'completadas' => ActividadSemestre::whereHas('actividad', function ($q) {
                     $q->where('ciclo', 'VERIFICAR');
                 })->where('realizado', true)->count(),
-                'pendientes' => ActividadSemestre::whereHas('actividad', function($q) {
+                'pendientes' => ActividadSemestre::whereHas('actividad', function ($q) {
                     $q->where('ciclo', 'VERIFICAR');
                 })->where('realizado', false)->count(),
             ],
             [
                 'ciclo' => 'ACTUAR',
-                'completadas' => ActividadSemestre::whereHas('actividad', function($q) {
+                'completadas' => ActividadSemestre::whereHas('actividad', function ($q) {
                     $q->where('ciclo', 'ACTUAR');
                 })->where('realizado', true)->count(),
-                'pendientes' => ActividadSemestre::whereHas('actividad', function($q) {
+                'pendientes' => ActividadSemestre::whereHas('actividad', function ($q) {
                     $q->where('ciclo', 'ACTUAR');
                 })->where('realizado', false)->count(),
             ],
@@ -133,7 +135,7 @@ class AdminController extends Controller
         ];
 
         // Datos para gráfica de tendencias
-        $tendenciasActividades = collect(range(6, 0))->map(function($days) {
+        $tendenciasActividades = collect(range(6, 0))->map(function ($days) {
             $fecha = now()->subDays($days)->format('Y-m-d');
             return [
                 'fecha' => $fecha,
@@ -149,10 +151,10 @@ class AdminController extends Controller
             $actividadesCompletadas = ActividadSemestre::where('user_id', $user->id)
                 ->where('realizado', true)
                 ->count();
-            
+
             return [
                 'name' => $user->name,
-                'completionRate' => $totalActividades > 0 
+                'completionRate' => $totalActividades > 0
                     ? round(($actividadesCompletadas / $totalActividades) * 100, 2)
                     : 0,
             ];
@@ -186,7 +188,7 @@ class AdminController extends Controller
 
     private function calcularProgresoPromedio($ciclo)
     {
-        $actividades = ActividadSemestre::whereHas('actividad', function($q) use ($ciclo) {
+        $actividades = ActividadSemestre::whereHas('actividad', function ($q) use ($ciclo) {
             $q->where('ciclo', $ciclo);
         })->get();
 

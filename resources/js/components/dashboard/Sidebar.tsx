@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Link, usePage } from '@inertiajs/react';
-import { HomeIcon, ShieldCheckIcon, UserIcon } from 'lucide-react';
+import { BoldIcon, HomeIcon, ShieldCheckIcon, UserIcon } from 'lucide-react';
 
 interface SidebarProps {
   sidebarOpen: boolean;
@@ -30,6 +30,13 @@ function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
       icon: ShieldCheckIcon,
       current: url.startsWith('/admin/roles'),
     },
+    {
+      name:'Programas',
+      href:'/admin/programas',
+      icon: BoldIcon,
+      current: url.startsWith('/admin/programas')
+
+    }
     
   ];
 

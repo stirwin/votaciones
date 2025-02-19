@@ -14,6 +14,7 @@ class ActividadSemestre extends Model
         'realizado',
         'archivo',
         'user_id',
+        'programa_id',
     ];
 
    

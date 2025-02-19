@@ -3,16 +3,20 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, Loader } from "lucide-react"; // Icono de advertencia
 import axios from 'axios';
+import { usePage } from '@inertiajs/react';
 
-export default function Actuar() {
+export default function ActuarModal() {
+    const { props } = usePage();
+    // Se obtiene el programa activo de las props
+    const programaActivo = props.programaActivo;
+
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [actuarActivated, setActuarActivated] = useState(false);
     const [actuarActividadId, setActuarActividadId] = useState(null);
     const [loading, setLoading] = useState(true); // Nuevo estado para controlar la carga
 
     useEffect(() => {
-        // Obtener el estado de activación de "Actuar"
-        axios.get('/api/actuar-activated')
+        axios.get('/api/actuar-activated', { params: { programa_id: programaActivo } })
             .then(response => {
                 setActuarActivated(response.data.activated);
                 setActuarActividadId(response.data.actividad_id);
@@ -23,14 +27,14 @@ export default function Actuar() {
             .finally(() => {
                 setLoading(false); // Datos cargados, establecer loading a false
             });
-    }, []);
+    }, [programaActivo]);
 
     const handleConfirm = () => {
-        // Marcar "Actuar" como activado
         axios.post('/api/actividad-semestre/update', {
             actividad_id: actuarActividadId,
             realizado: true,
-            semestre: 'General' // Para el ciclo ACTUAR usamos "General"
+            semestre: 'General', // Para el ciclo ACTUAR usamos "General"
+            programa_id: programaActivo
         })
         .then(response => {
             setIsModalOpen(false);
@@ -87,9 +91,7 @@ export default function Actuar() {
                             <DialogTitle>Activar ciclo "Actuar"</DialogTitle>
                         </DialogHeader>
                         <DialogDescription className="pl-8 mt-2">
-                            ¿Estás seguro de que quieres activar el ciclo "Actuar"? Recuerda que debes haber completado todas las actividades de los ciclos anteriores.
-                            <br /><br />
-                            Al activar este ciclo, el sistema recopilará todos los datos y la IA generará un informe detallado para la identificación de acciones de mejora e intervención de los procesos.
+                            ¿Estás seguro de que deseas activar el ciclo "Actuar" para el programa seleccionado? Se generará un resumen en función del programa en sesión.
                         </DialogDescription>
                         <div className="flex justify-end gap-4 mt-4">
                             <Button variant="outline" onClick={handleCancel}>

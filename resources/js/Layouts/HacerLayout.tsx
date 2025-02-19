@@ -1,16 +1,30 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
 import { PropsWithChildren } from 'react';
 import DashboardLayout from './DashboardLayout';
 import Cards_hacer from '@/components/card_estadisticas/Cards_hacer';
 import { usePage } from '@inertiajs/react';
 import { Separator } from '@/components/ui/separator';
+import { Inertia } from '@inertiajs/inertia';
 
 export default function HacerLayout({ children }: PropsWithChildren) {
     const { url } = usePage();
 
     // Determina si estamos en la vista del ID específico de una actividad en base a la URL
     const isActivityView = /\/dashboard\/ciclophva\/hacer\/\d+/.test(url);
+
+    useEffect(() => {
+        const onPageShow = (event: PageTransitionEvent) => {
+            // Si la página viene del cache del navegador (bfcache), se forzará una recarga
+            if (event.persisted) {
+                // No es necesario preservar el estado, queremos datos frescos
+                Inertia.reload({ preserveState: false, preserveScroll: true });
+            }
+        };
+
+        window.addEventListener('pageshow', onPageShow);
+        return () => window.removeEventListener('pageshow', onPageShow);
+    }, []);
 
     return (
         <>

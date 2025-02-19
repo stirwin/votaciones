@@ -4,9 +4,9 @@ import { Separator } from "@/components/ui/separator";
 export default function Articulacion() {
     return (
         <div className="bg-white min-h-screen p-6">
-            <h1 className="text-4xl font-bold mb-8 text-gray-800 border-b-2 border-blue-200 pb-4">
-                Articulación del proyecto de aula
-            </h1>
+            <img className="rounded border " src="picture/articu.png" alt="" />
+
+<Separator className="my-8"/>
 
             <div className="space-y-8">
                 <Card>

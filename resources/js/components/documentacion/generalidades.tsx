@@ -1,13 +1,14 @@
 import React from "react";
 import { Info } from 'lucide-react';
 import { Card, CardContent } from "@/components/ui/card";
+import { Separator } from "../ui/separator";
 
 export default function Generalidades() {
     return (
         <div className="bg-white min-h-screen p-6">
-            <h1 className="text-4xl font-bold mb-8 text-gray-800 border-b-2 border-blue-200 pb-4">
-                Generalidades de proyecto de aula
-            </h1>
+      <img className="rounded border " src="picture/genepaula.png" alt="" />
+
+        <Separator className="my-8"/>
 
             <div className="space-y-12">
                 <section>

@@ -1,7 +1,7 @@
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, NumberFormat, UnderlineType } from 'docx'
 import { saveAs } from 'file-saver'
 import { Button } from "@/components/ui/button"
-import { Download } from 'lucide-react'
+import { Download, FileDown } from 'lucide-react'
 
 
 // Definición de las propiedades que acepta el componente WordDownloader
@@ -119,9 +119,11 @@ export default function WordDownloader({ text }: WordDownloaderProps) {
     }
 
     return (
-        <Button className='flex items-center justify-center gap-3 bg-blue-500' onClick={handleDownload}>
-              <Download className="h-4 w-4" />
-            Descargar 
-        </Button>
+        <Button variant="secondary" className='border'  onClick={handleDownload}>
+        <FileDown className="mr-2 h-4 w-4" />
+        Descargar Word
+      </Button>
+
+      
     )
 }

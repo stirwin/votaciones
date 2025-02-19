@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import { ScrollArea } from '../ui/scroll-area'
 import { Button } from '../ui/button'
 import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet'
-import { ChevronRight, Menu } from 'lucide-react'
+import { ChevronRight, Menu, ScrollText } from 'lucide-react'
 import Content from './content'
 import { Link } from '@inertiajs/react'
 
@@ -89,6 +89,15 @@ function Documentacion() {
                     id: 'proyecto-aula-investigacion'
                 },
             ]
+        },
+        {
+            title: 'Manual usuario',
+            subsections: [
+                {
+                    title: 'Manual de usuario',
+                    id: 'manual'
+                }
+            ]
         }
     ]
 
@@ -97,8 +106,8 @@ function Documentacion() {
 
             {/* barra laterar para pantallas grandes */}
             <aside className='hidden md:flex w-64 flex-col border-r border-gray-200 sticky top-20'>
-                <div className='p-4 border-b border-gray-200'>
-                    Docs
+                <div className='flex space-x-3 p-4 border-b border-gray-200'>
+                   <ScrollText className="w-6 h-6 text-muted-foreground " /> <h1>Guia</h1> 
                 </div>
                 <ScrollArea className='flex-grow'>
                     <nav className='p-4'>
