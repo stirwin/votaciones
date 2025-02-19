@@ -145,7 +145,7 @@ export default function Planear({ actividadesPlanear, programaActivo }: PlanearP
                                 <Card key={activity.id} className="mb-4 border border-gray-200 rounded-lg">
                                     <CardHeader className="py-2">
                                         <CardTitle>
-                                            <p className="font-medium text-base mb-2">{activity.nombre} {activity.id}</p>
+                                            <p className="font-medium text-base mb-2">{activity.nombre}</p>
                                             <p className="text-muted-foreground text-sm">{activity.descripcion}</p>
                                         </CardTitle>
                                         <div className="w-1/2">

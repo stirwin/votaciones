@@ -25,9 +25,11 @@ class DashboardController extends Controller
         $programaActivo = $request->session()->get('programa_id', $programas->first()->id ?? null);
 
         // Si no hay programa activo, redirigir o manejar el caso
-        if (is_null($programaActivo)) {
-            return response()->json(['error' => 'No hay programas disponibles.'], 400);
-        }
+     //   if (is_null($programaActivo)) {
+     //       return Inertia::render('Dashboard', [
+     //           'error' => 'No hay programas disponibles.', // Pasar el mensaje de error
+     //       ]);
+     //   }
 
         // Obtener actividades del ciclo 'PLANEAR' y verificar el progreso del usuario actual
         $actividadesPlanear = Actividad::where('ciclo', 'PLANEAR')

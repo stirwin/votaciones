@@ -14,7 +14,7 @@ class ChatController extends Controller
         Log::info("ChatController::generateReport iniciado");
         $userId = Auth::id();
         $programaActivo = session('programa_id', '1'); // Programa activo en sesión
-        $actividadId = 1; // Se usará la actividad ACTUAR con ID 1
+        $actividadId = 24; // Se usará la actividad ACTUAR con ID 1
 
         Log::info("Programa activo: " . $programaActivo);
         Log::info("Actividad ACTUAR ID: " . $actividadId);
