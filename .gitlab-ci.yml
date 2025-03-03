@@ -2,7 +2,7 @@ stages:          # List of stages for jobs, and their order of execution
   - pull
   - update
   - optimize
-  - optimize-vite-job
+  - optimize-vite
 
 update-job:      # actualiza el proyecto
   stage: pull
