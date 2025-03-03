@@ -44,6 +44,7 @@ optimize-laravel-job:       #optimiza los recursos del proyecto
     - php composer.phar clear-cache
     - rm composer.lock
     - php composer.phar dump-autoload
+    - rm -rf bootstrap/cache/*
     - php artisan optimize:clear
     - php artisan optimize
     - php artisan queue:restart
