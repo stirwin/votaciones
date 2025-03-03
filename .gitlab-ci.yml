@@ -25,7 +25,7 @@ update-dependencies-job:       #actualiza las dependencias del proyecto
     # Redirige a la ruta del proyecto
     - cd "${RUTA_PROYECTO}"
   script:
-    - php composer.phar update
+    - php composer update
   rules:
     - if: '$UPDATE == "true"'
       when: always 
