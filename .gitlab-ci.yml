@@ -1,43 +1,58 @@
 stages:          # List of stages for jobs, and their order of execution
-  - prepare
   - pull
   - update
   - optimize
-  - optimize-vite
-
-prepare-job:      # busca el proyecto
-  stage: prepare
-  allow_failure: false
-  script:
-    - cd "${RUTA_PROYECTO}"
+  - optimize-vite-job
 
 update-job:      # actualiza el proyecto
   stage: pull
   allow_failure: false
+  before_script:
+
+    # Redirige a la ruta del proyecto
+    - cd "${RUTA_PROYECTO}"
   script:
     - git checkout $CI_COMMIT_REF_NAME
-    - git pull origin ${CI_SERVER_PROTOCOL}://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_FQDN}/${CI_PROJECT_PATH}.git $CI_COMMIT_REF_NAME
+    - git pull ${CI_SERVER_PROTOCOL}://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_FQDN}/${CI_PROJECT_PATH}.git $CI_COMMIT_REF_NAME
+  tags:
+    - serv_desarrollo
 
 update-dependencies-job:       #actualiza las dependencias del proyecto
   stage: update
   allow_failure: false
+  before_script:
+
+    # Redirige a la ruta del proyecto
+    - cd "${RUTA_PROYECTO}"
   script:
     - php composer.phar update
   rules:
     - if: '$UPDATE == "true"'
       when: always 
     - when: never
+  tags:
+    - serv_desarrollo
 
 optimize-laravel-job:       #optimiza los recursos del proyecto
   stage: optimize
   allow_failure: false
+  before_script:
+
+    # Redirige a la ruta del proyecto
+    - cd "${RUTA_PROYECTO}"
   script:
     - php artisan optimize:clear
     - php artisan optimize
     - php artisan queue:restart
+  tags:
+    - serv_desarrollo
 
 optimize-vite-job:       #optimiza los recursos del front
   stage: optimize-vite
   allow_failure: false
+  before_script:
+
+    # Redirige a la ruta del proyecto
+    - cd "${RUTA_PROYECTO}"
   script:
     - npm run build
