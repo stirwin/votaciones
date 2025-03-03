@@ -41,6 +41,7 @@ optimize-laravel-job:       #optimiza los recursos del proyecto
     # Redirige a la ruta del proyecto
     - cd "${RUTA_PROYECTO}"
   script:
+    - composer dump-autoload
     - php artisan optimize:clear
     - php artisan optimize
     - php artisan queue:restart
