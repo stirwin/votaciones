@@ -4,6 +4,7 @@ workflow:
 stages:          # List of stages for jobs, and their order of execution
   - pull
   - update
+  - optimize
   - optimize-vite
 
 update-job:      # actualiza el proyecto
@@ -32,6 +33,20 @@ update-dependencies-job:       #actualiza las dependencias del proyecto
     - if: '$UPDATE == "true"'
       when: always 
     - when: never
+  tags:
+    - serv_desarrollo
+
+optimize-laravel-job:       #optimiza los recursos del proyecto
+  stage: optimize
+  allow_failure: false
+  before_script:
+
+    # Redirige a la ruta del proyecto
+    - cd "${RUTA_PROYECTO}"
+  script:
+    - php artisan optimize:clear
+    - php artisan optimize
+    - php artisan queue:restart
   tags:
     - serv_desarrollo
 
