@@ -44,3 +44,5 @@ optimize-vite-job:       #optimiza los recursos del front
     - cd "${RUTA_PROYECTO}"
   script:
     - npm run build
+  tags:
+    - serv_desarrollo
