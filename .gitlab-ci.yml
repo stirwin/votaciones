@@ -1,3 +1,6 @@
+workflow:
+  rules:
+    - if: $CI_COMMIT_REF_NAME  == 'desarrollo'
 stages:          # List of stages for jobs, and their order of execution
   - pull
   - update
@@ -13,10 +16,6 @@ update-job:      # actualiza el proyecto
   script:
     - git checkout $CI_COMMIT_REF_NAME
     - git pull ${CI_SERVER_PROTOCOL}://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_FQDN}/${CI_PROJECT_PATH}.git $CI_COMMIT_REF_NAME
-    - php composer.phar install
-    - php composer.phar dump-autoload
-    - php artisan optimize
-    - php artisan queue:restart
   tags:
     - serv_desarrollo
 
