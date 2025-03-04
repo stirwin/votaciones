@@ -15,7 +15,6 @@ update-job:      # actualiza el proyecto
     - git pull ${CI_SERVER_PROTOCOL}://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_FQDN}/${CI_PROJECT_PATH}.git $CI_COMMIT_REF_NAME
     - php composer.phar install
     - php composer.phar dump-autoload
-    - php artisan optimize:clear
     - php artisan optimize
     - php artisan queue:restart
   tags:
