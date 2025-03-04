@@ -43,6 +43,6 @@ optimize-vite-job:       #optimiza los recursos del front
     # Redirige a la ruta del proyecto
     - cd "${RUTA_PROYECTO}"
   script:
-    - npm run build
+    - npx vite build
   tags:
     - serv_desarrollo
