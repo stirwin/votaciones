@@ -121,7 +121,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Ruta para obtener las estadísticas de todas las actividades
         Route::get('actuar-activated', [ActividadSemestreController::class, 'isActuarActivated']);
         //get actividades hacer
-        Route::get('hacer/progreso-actividades', [CicloPHVAController::class, 'getProgresoActividadesHacer'])->name('api.hacer.progress');
+        Route::get('hacer/progreso-actividades', [CicloPHVAController::class, 'getProgresoActividadesHacer'])->name('api.hacer.progress.actividades');
         Route::get('/progreso', [ProgressController::class, 'getProgress']);
         Route::get('hacer/progressemestre', [CicloPHVAController::class, 'getHacerProgressPerSemester']);
         Route::post('actividad-semestre/upload', [ActividadSemestreController::class, 'uploadFile']);
