@@ -1,6 +1,6 @@
 workflow:
   rules:
-    - if: $CI_COMMIT_REF_NAME  == 'desarrollo'
+    - if: $CI_COMMIT_REF_NAME  == 'produccion' && $CI_PIPELINE_SOURCE  == 'web'
 stages:          # List of stages for jobs, and their order of execution
   - pull
   - update
@@ -18,7 +18,7 @@ update-job:      # actualiza el proyecto
     - git checkout $CI_COMMIT_REF_NAME
     - git pull ${CI_SERVER_PROTOCOL}://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_FQDN}/${CI_PROJECT_PATH}.git $CI_COMMIT_REF_NAME
   tags:
-    - serv_desarrollo
+    - serv_produccion
 
 update-dependencies-job:       #actualiza las dependencias del proyecto
   stage: update
@@ -34,7 +34,7 @@ update-dependencies-job:       #actualiza las dependencias del proyecto
       when: always 
     - when: never
   tags:
-    - serv_desarrollo
+    - serv_produccion
 
 optimize-laravel-job:       #optimiza los recursos del proyecto
   stage: optimize
@@ -49,7 +49,7 @@ optimize-laravel-job:       #optimiza los recursos del proyecto
     - php artisan optimize
     - php artisan queue:restart
   tags:
-    - serv_desarrollo
+    - serv_produccion
 
 optimize-vite-job:       #optimiza los recursos del front
   stage: optimize-vite
@@ -62,4 +62,4 @@ optimize-vite-job:       #optimiza los recursos del front
     - npm install
     - npx vite build
   tags:
-    - serv_desarrollo
+    - serv_produccion
