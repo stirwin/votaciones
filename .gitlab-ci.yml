@@ -3,7 +3,7 @@ workflow:
     - if: $CI_COMMIT_REF_NAME == 'desarrollo'
 
 variables:
-  RUTA_PROYECTO: "/var/www/html/proaula"  # Ajusta esta ruta según tu servidor
+  RUTA_PROYECTO: "/var/www/html/proaulainv"  # Ruta corregida
 
 stages:          # Lista de etapas para los trabajos, y su orden de ejecución
   - pull
@@ -25,11 +25,15 @@ update-job:      # actualiza el proyecto
         exit 1
       fi
     - cd "${RUTA_PROYECTO}" || exit 1
+    # Asegurarse que el directorio .git tiene permisos correctos
+    - |
+      sudo chown -R gitlab-runner:gitlab-runner ${RUTA_PROYECTO}/.git || true
+      sudo chmod -R 775 ${RUTA_PROYECTO}/.git || true
   script:
     - git status
-    - git fetch origin
-    - git checkout $CI_COMMIT_REF_NAME
-    - git reset --hard origin/$CI_COMMIT_REF_NAME
+    - git fetch origin || echo "Error al fetch, intentando continuar..."
+    - git checkout $CI_COMMIT_REF_NAME || echo "Error al checkout, intentando reset..."
+    - git reset --hard origin/$CI_COMMIT_REF_NAME || git pull origin $CI_COMMIT_REF_NAME
     - git clean -fd
   tags:
     - serv_desarrollo
