@@ -69,7 +69,7 @@ export default function ActuarModal() {
         <div>
             <div
                 onClick={handleClick}
-                className={`h-[140px] w-[143px] bg-[#CFF7D3] flex justify-center items-center rounded-bl-[60px] hover:text-lg cursor-pointer transition-all ease-out duration-200 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                className={`h-[140px] w-[143px] bg-[#3B82F6] text-white flex justify-center items-center rounded-bl-[60px] hover:text-lg cursor-pointer transition-all ease-out duration-200 ${loading ? "opacity-50 cursor-not-allowed" : ""}`}
                 style={{ pointerEvents: loading ? 'none' : 'auto' }} // Deshabilitar interacción si está cargando
             >
                 {loading ? (
