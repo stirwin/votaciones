@@ -1,7 +1,11 @@
 workflow:
   rules:
-    - if: $CI_COMMIT_REF_NAME  == 'desarrollo'
-stages:          # List of stages for jobs, and their order of execution
+    - if: $CI_COMMIT_REF_NAME == 'desarrollo'
+
+variables:
+  RUTA_PROYECTO: "/var/www/html/proaula"  # Ajusta esta ruta según tu servidor
+
+stages:          # Lista de etapas para los trabajos, y su orden de ejecución
   - pull
   - update
   - optimize
@@ -15,9 +19,10 @@ update-job:      # actualiza el proyecto
     - pwd
     - ls -la
     - whoami
-    - if [ ! -d "${RUTA_PROYECTO}" ]; then
-        echo "Error: El directorio ${RUTA_PROYECTO} no existe";
-        exit 1;
+    - |
+      if [ ! -d "${RUTA_PROYECTO}" ]; then
+        echo "Error: El directorio ${RUTA_PROYECTO} no existe"
+        exit 1
       fi
     - cd "${RUTA_PROYECTO}" || exit 1
   script:
