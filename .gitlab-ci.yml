@@ -11,24 +11,33 @@ update-job:      # actualiza el proyecto
   stage: pull
   allow_failure: false
   before_script:
-
-    # Redirige a la ruta del proyecto
-    - cd "${RUTA_PROYECTO}"
+    - echo "Iniciando despliegue en desarrollo..."
+    - pwd
+    - ls -la
+    - whoami
+    - if [ ! -d "${RUTA_PROYECTO}" ]; then
+        echo "Error: El directorio ${RUTA_PROYECTO} no existe";
+        exit 1;
+      fi
+    - cd "${RUTA_PROYECTO}" || exit 1
   script:
+    - git status
+    - git fetch origin
     - git checkout $CI_COMMIT_REF_NAME
-    - git pull ${CI_SERVER_PROTOCOL}://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_FQDN}/${CI_PROJECT_PATH}.git $CI_COMMIT_REF_NAME
+    - git reset --hard origin/$CI_COMMIT_REF_NAME
+    - git clean -fd
   tags:
     - serv_desarrollo
+  after_script:
+    - echo "Despliegue completado en ${RUTA_PROYECTO}"
 
 update-dependencies-job:       #actualiza las dependencias del proyecto
   stage: update
   allow_failure: false
   before_script:
-
-    # Redirige a la ruta del proyecto
-    - cd "${RUTA_PROYECTO}"
+    - cd "${RUTA_PROYECTO}" || exit 1
   script:
-    - php composer.phar update
+    - php composer.phar update --no-interaction --no-progress --prefer-dist --optimize-autoloader
   rules:
     - if: '$UPDATE == "true"'
       when: always 
@@ -40,11 +49,9 @@ optimize-laravel-job:       #optimiza los recursos del proyecto
   stage: optimize
   allow_failure: false
   before_script:
-
-    # Redirige a la ruta del proyecto
-    - cd "${RUTA_PROYECTO}"
+    - cd "${RUTA_PROYECTO}" || exit 1
   script:
-    - php composer.phar install
+    - php composer.phar install --no-interaction --no-progress --prefer-dist --optimize-autoloader
     - php artisan optimize:clear
     - php artisan optimize
     - php artisan queue:restart
@@ -55,11 +62,9 @@ optimize-vite-job:       #optimiza los recursos del front
   stage: optimize-vite
   allow_failure: false
   before_script:
-
-    # Redirige a la ruta del proyecto
-    - cd "${RUTA_PROYECTO}"
+    - cd "${RUTA_PROYECTO}" || exit 1
   script:
-    - npm install
+    - npm install --no-audit --progress=false
     - npx vite build
   tags:
     - serv_desarrollo
