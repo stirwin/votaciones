@@ -9,7 +9,7 @@ stages:          # List of stages for jobs, and their order of execution
 
 update-job:      # actualiza el proyecto
   stage: pull
-  allow_failure: false
+  allow_failure: true
   before_script:
 
     # Redirige a la ruta del proyecto
