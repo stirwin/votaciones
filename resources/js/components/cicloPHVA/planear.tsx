@@ -125,7 +125,7 @@ export default function Planear({ actividadesPlanear, programaActivo }: PlanearP
         <div>
             <Dialog>
                 <DialogTrigger asChild>
-                    <div className="h-[140px] w-[143px] bg-[#FCB3AD] flex justify-center items-center rounded-ss-[60px] hover:text-lg cursor-pointer transition-all ease-out duration-200">
+                    <div className="h-[140px] w-[143px] bg-[#1E3A8A] text-white flex justify-center items-center rounded-ss-[60px] hover:text-lg cursor-pointer transition-all ease-out duration-200">
                         <p className="font-medium">Planear</p>
                     </div>
                 </DialogTrigger>

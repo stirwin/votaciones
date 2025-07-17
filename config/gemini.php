@@ -18,13 +18,33 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Gemini API Version
+    |--------------------------------------------------------------------------
+    |
+    | This value determines which version of the Gemini API to use. The 
+    | free tier typically uses v1beta.
+    */
+    'api_version' => 'v1beta',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Gemini Model
+    |--------------------------------------------------------------------------
+    |
+    | This value determines which model to use for Gemini API calls.
+    | The free tier typically has access to 'gemini-2.0-flash'.
+    */
+    'model' => env('GEMINI_MODEL', 'gemini-2.0-flash'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Gemini Base URL
     |--------------------------------------------------------------------------
     |
     | If you need a specific base URL for the Gemini API, you can provide it here.
     | Otherwise, leave empty to use the default value.
     */
-    'base_url' => env('GEMINI_BASE_URL'),
+    'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com'),
 
     /*
     |--------------------------------------------------------------------------

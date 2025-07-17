@@ -12,6 +12,7 @@ import { Tabs, TabsTrigger, TabsList, TabsContent } from '@/components/ui/tabs';
 // Definir un tipo para los ciclos
 type CicloType = 'PLANEAR' | 'HACER' | 'VERIFICAR' | 'ACTUAR';
 
+
 // Definir la interfaz para los datos de actividades por ciclo
 interface ActividadPorCiclo {
   ciclo: CicloType;
