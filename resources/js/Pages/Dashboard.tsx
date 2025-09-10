@@ -1,147 +1,356 @@
-import React, { useState } from 'react';
-import axios from 'axios';
-import toast from 'react-hot-toast';
-import DashboardLayout from '@/Layouts/DashboardLayout';
-import { Head, Link } from '@inertiajs/react';
+import React, { useState, useEffect } from 'react';
 import { Inertia } from '@inertiajs/inertia';
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { Head, Link } from '@inertiajs/react';
+import { motion } from "framer-motion";
+import { Card, CardContent } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { usePage } from '@inertiajs/react';
+import { PageProps } from '@inertiajs/core';
 
-// Importar componentes de Ciclo PHVA (se asume que ya están creados)
-import Planear from '@/components/cicloPHVA/planear';
-import Verificar from '@/components/cicloPHVA/verificar';
-import Hacer from '@/components/cicloPHVA/hacer';
-import Actuar from '@/components/cicloPHVA/actuar';
-import Documentacion from '@/components/documentacion/documentacion';
-import { Notifications } from '@/components/dashboard/Notifications';
-import { CalendarProvider } from '@/context/CalendarContext';
-import Cronograma from '@/components/calendar/Cronograma';
+// Define interfaces for the data structure
+interface Candidate {
+  id: number | string;
+  first_name: string;
+  last_name: string;
+  photo?: string;
+  program?: string;
+  lema?: string;
+  [key: string]: any; // For any additional properties
+}
 
-// Importar componentes UI para estructurar la vista
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import Progress from '@/components/card_estadisticas/Progress';
-import { Actividad } from '@/types/types';
-import FadeInSection from '@/components/fade-in-section';
-import ProgramaSelector from '@/components/dashboard/ProgramaSelector';
-
-interface Programa {
-    id: number;
-    nombre: string;
-    descripcion?: string;
+interface Organ {
+  id: number | string;
+  name: string;
+  [key: string]: any; // For any additional properties
 }
 
 interface DashboardProps {
-    actividadesPlanear: Actividad[];
-    actividadesVerificar: Actividad[];
-    progreso: { [key: string]: number };
-    programas: Programa[];
-    programaActivo: number;
+  organs: Organ[];
+  candidatesByOrgan: {
+    [key: string]: Candidate[];
+  };
+  hasVoted: boolean;
+  userRole: string;
+  [key: string]: any; // For any additional props
 }
 
-export default function Dashboard({ actividadesPlanear, actividadesVerificar, progreso, programas, programaActivo }: DashboardProps) {
-    console.log('Programa activo recibido en Dashboard:', programaActivo);
-    const [selectedPrograma, setSelectedPrograma] = useState<number>(programaActivo);
+interface PagePropsWithDashboard extends PageProps {
+  props: DashboardProps;
+}
 
-    const handleProgramaChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
-        const newProgramaId = Number(e.target.value);
-        try {
-            const response = await axios.post('/cambiar-programa', { programa_id: newProgramaId });
-            if (response.data && response.data.success) {
-                toast.success(response.data.message || 'Programa actualizado correctamente.');
-                setSelectedPrograma(newProgramaId);
-                window.location.reload();
-            } else {
-                toast.error('Error al actualizar el programa.');
-            }
-        } catch (error) {
-            toast.error('Error al actualizar el programa.');
-        }
-    };
+export default function Dashboard({ organs, candidatesByOrgan, hasVoted, userRole }: DashboardProps) {
 
+  const [selectedVotes, setSelectedVotes] = useState<Record<string, number | string | null>>({});
+
+  // Estado para saber si la votación está completa
+  const [votacionCompleta, setVotacionCompleta] = useState<boolean>(false);
+
+  // Estado para controlar el órgano actual (slide)
+  const [currentSlide, setCurrentSlide] = useState<number>(0);
+
+  // Efectos de animación
+  const fadeVariants = {
+    hidden: { opacity: 0, y: 10 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+  };
+
+  const handleVote = (organId: string | number, candidateId: string | number | null) => {
+    setSelectedVotes(prev => ({ ...prev, [String(organId)]: candidateId }));
+  };
+
+  // Navegar al órgano anterior
+  const handlePrev = () => {
+    if (currentSlide > 0) {
+      setCurrentSlide(prev => prev - 1);
+    }
+  };
+
+  // Navegar al siguiente órgano o finalizar
+  const handleNext = () => {
+    const currentOrganId = organs[currentSlide].id;
+    // Si aún no se ha seleccionado nada para el órgano actual, no se permite continuar
+    if (selectedVotes[String(currentOrganId)] === undefined) {
+      return;
+    }
+    if (currentSlide < organs.length - 1) {
+      setCurrentSlide(prev => prev + 1);
+    } else {
+      // Al llegar al último órgano, finaliza la votación
+      submitVotes();
+    }
+  };
+
+  // Finalizar votación
+  const submitVotes = () => {
+    Inertia.post('/vote', selectedVotes, {
+      onSuccess: () => {
+        setVotacionCompleta(true);
+      }
+    });
+  };
+
+  // Si el usuario ya votó, cerramos la sesión automáticamente en 15 segundos
+  useEffect(() => {
+    if (hasVoted) {
+      const timer = setTimeout(() => {
+        Inertia.post(route("logout"));
+      }, 15000); // 15,000 ms = 15 segundos
+
+      return () => clearTimeout(timer);
+    }
+  }, [hasVoted]);
+  // Si el usuario ya votó, se le muestra el mensaje de "Ya ha votado"
+  if (hasVoted) {
     return (
-        <DashboardLayout
-            header={
-                <h2 className="text-3xl font-bold tracking-tight">Inicio</h2>
-            }
+      <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">Dashboard</h2>}>
+        <Head title="Dashboard" />
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={fadeVariants}
+          className="bg-white/70 backdrop-blur-sm rounded-xl border border-gray-200/50 shadow-sm p-8 text-center"
         >
-            <Head title="Dashboard" />
+          <div className="mb-6">
+            <h1 className="text-3xl font-bold text-gray-800 mb-4">¡Votación Completada!</h1>
+            <p className="text-gray-600 max-w-lg mx-auto">
+              Gracias por participar en las Elecciones Institucionales. Tu voto ha sido registrado exitosamente.
+            </p>
+          </div>
 
-            <FadeInSection>
-                <div className="flex-col md:flex justify-center items-center border rounded">
-                    <div className=" w-full flex-1 space-y-4 p-8 pt-6 ">
-                        <div className="flex items-center justify-between space-y-2">
-                            <h2 className="text-3xl font-bold tracking-tight">Inicio</h2>
-                            <ProgramaSelector
-                                programas={programas}
-                                selectedPrograma={selectedPrograma}
-                                onChange={handleProgramaChange}
-                            />
-                        </div>
-                        <Tabs defaultValue="general" className="space-y-4">
-                            <TabsList>
-                                <TabsTrigger value="general">General</TabsTrigger>
-                                <TabsTrigger value="documentacion">Documentación</TabsTrigger>
+          <Link href={route('logout')} method="post" as="button"
+            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-full shadow-md transition-colors"
+          >
 
-                            </TabsList>
-
-                            {/* General */}
-                            <TabsContent value="general" className="space-y-4">
-                                <Progress />
-                                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-                                    <Card className="col-span-1 lg:col-span-4 bg-white">
-                                        <CardHeader>
-                                            <CardTitle>Cronograma</CardTitle>
-                                        </CardHeader>
-                                        <CardContent className="grid grid-cols-1 md:grid-cols-7 gap-3">
-                                            <Notifications className="col-span-1 md:col-span-3" />
-                                            <CalendarProvider>
-                                                <Cronograma className="h-[90%] col-span-1 md:col-span-4 bg-[#F7F9FB]" />
-                                            </CalendarProvider>
-                                        </CardContent>
-                                    </Card>
-                                    <Card className="col-span-1 lg:col-span-3 bg-white">
-                                        <CardHeader>
-                                            <CardTitle>Ciclo PHVA</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <div className="rounded-2xl pt-6 pb-3 px-6">
-                                                <div className="flex flex-col justify-center items-center">
-                                                    <div className="flex justify-center mb-4">
-                                                        <div className="grid grid-cols-2 gap-4">
-                                                            <Planear actividadesPlanear={actividadesPlanear} programaActivo={programaActivo} />
-                                                            <Hacer />
-                                                            <Actuar />
-                                                            <Verificar actividadesVerificar={actividadesVerificar} programaActivo={programaActivo} />
-                                                        </div>
-                                                    </div>
-                                                    <div className="bg-[#E5ECF6] flex justify-center items-center gap-2 py-2 rounded-md w-1/2">
-                                                        <p className="text-gray-400 text-sm">
-                                                            ¿Qué es el ciclo PHVA?
-                                                        </p>
-                                                        <a
-                                                            href="https://tecnologicocomfenalco.edu.co/wp-content/uploads/2021/04/LIBRO-Servicio-una-Variable-de-Calidad.pdf"
-                                                            className="bg-gray-300 px-1.5 py-1 rounded-lg text-sm"
-                                                            target="_blank" // Abre en una nueva pestaña
-                                                            rel="noopener noreferrer" // Mejora la seguridad
-                                                        >
-                                                            Ver más
-                                                        </a>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-                                </div>
-                            </TabsContent>
-
-                            {/* Documentación */}
-                            <TabsContent value="documentacion">
-                                <Documentacion />
-                            </TabsContent>
-                        </Tabs>
-                    </div>
-                </div>
-            </FadeInSection>
-
-        </DashboardLayout>
+            Volver al inicio
+          </Link>
+        </motion.div>
+      </AuthenticatedLayout>
     );
+  }
+
+  // Si no hay órganos, se muestra un mensaje
+  if (!organs || organs.length === 0) {
+    return <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">Dashboard</h2>}>
+      <Head title="Dashboard" />
+      <div className="flex flex-col items-center  text-center p-8">No hay órganos disponibles para votar.
+      {userRole === 'admin' && (
+        <div className="flex justify-end mb-4 mt-5">
+          <Link 
+            href={route('admin.dashboard')} 
+            className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md shadow-sm text-sm font-medium"
+          >
+            Panel de Administrador
+          </Link>
+        </div>
+      )}</div>
+    </AuthenticatedLayout>;
+  }
+
+
+
+  return (
+    <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">Dashboard</h2>}>
+      <Head title="Dashboard" />
+        {/* Botón de administrador (solo visible para admins) */}
+      
+      <div className="max-w-4xl mx-auto">
+        {!votacionCompleta && (
+          <motion.div
+            key={`slide-${currentSlide}`}
+            initial="hidden"
+            animate="visible"
+            variants={fadeVariants}
+            className="bg-white/70 backdrop-blur-sm rounded-xl border border-gray-200/50 shadow-sm p-6"
+          >
+            {/* Encabezado del slide */}
+            <div className="mb-6 text-center">
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-800 mb-2">
+                {organs[currentSlide].name}
+              </h1>
+              <p className="text-gray-500">Seleccione un candidato para este órgano</p>
+              <div className="flex justify-center gap-1 mt-4">
+                {organs.map((_, index) => (
+                  <div
+                    key={index}
+                    className={`h-2 w-12 rounded-full ${index === currentSlide ? "bg-blue-500/60" : "bg-gray-300/60"}`}
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* Listado de candidatos para el órgano actual */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+              {candidatesByOrgan[organs[currentSlide].id]?.map((candidato: Candidate) => (
+                <Card
+                  key={candidato.id}
+                  className={cn(
+                    "cursor-pointer transition-all duration-300 hover:shadow-lg overflow-hidden",
+                    selectedVotes[organs[currentSlide].id] === candidato.id
+                      ? "border-2 border-blue-500 bg-blue-50/50 transform scale-[1.02]"
+                      : "border border-gray-200/70 bg-white/80 hover:border-blue-200"
+                  )}
+                  onClick={() => handleVote(organs[currentSlide].id, candidato.id)}
+                >
+                  <div
+                    className={cn(
+                      "h-2 w-full",
+                      selectedVotes[organs[currentSlide].id] === candidato.id ? "bg-blue-500" : "bg-gray-200"
+                    )}
+                  />
+                  <CardContent className="p-5 flex flex-col items-center">
+                    <div className="relative mb-4 mt-1">
+                      <div className="h-24 w-24 rounded-full overflow-hidden border-4 border-white shadow-md">
+                        <img
+                          src={candidato.photo ? `/storage/${candidato.photo}` : "/sinfoto.png"}
+                          alt={`${candidato.first_name} ${candidato.last_name}`}
+                          className="w-full h-full object-cover bg-gray-200"
+                          loading="lazy"
+                          onError={(e: React.SyntheticEvent<HTMLImageElement, Event>) => {
+                            const target = e.target as HTMLImageElement;
+                            target.src = '/sinfoto.png'; // Fallback doble
+                          }}
+                        />
+                      </div>
+                      {selectedVotes[organs[currentSlide].id] === candidato.id && (
+                        <div className="absolute -right-1 -top-1 bg-white rounded-full p-0.5 shadow-md">
+                          <div className="bg-green-500 rounded-full p-1">
+                            <CheckCircle2 className="h-5 w-5 text-white" />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <h3 className="font-bold text-lg text-gray-800 mb-1 text-center">
+                      {candidato.first_name} {candidato.last_name}
+                    </h3>
+                    <div className="bg-blue-50 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full mb-2">
+                      {candidato.program || "Programa"}
+                    </div>
+                    <div className="bg-gray-50 rounded-lg p-3 w-full mb-3">
+                      <p className="text-sm text-gray-600 italic text-center">
+                        {candidato.lema || "Propuesta del candidato"}
+                      </p>
+                    </div>
+
+                    <Button
+                      variant={selectedVotes[organs[currentSlide].id] === candidato.id ? "default" : "outline"}
+                      className={cn(
+                        "w-full mt-auto",
+                        selectedVotes[organs[currentSlide].id] === candidato.id
+                          ? "bg-blue-600 hover:bg-blue-700 text-white"
+                          : "border-blue-200 text-blue-700 hover:bg-blue-50"
+                      )}
+                    >
+                      {selectedVotes[organs[currentSlide].id] === candidato.id ? (
+                        <>
+                          <CheckCircle2 className="h-4 w-4 mr-2" /> Seleccionado
+                        </>
+                      ) : (
+                        "Seleccionar Candidato"
+                      )}
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+
+              {/* Opción de voto en blanco */}
+              <Card
+                className={cn(
+                  "cursor-pointer transition-all duration-300 hover:shadow-lg overflow-hidden",
+                  selectedVotes[organs[currentSlide].id] === null
+                    ? "border-2 border-blue-500 bg-blue-50/50 transform scale-[1.02]"
+                    : "border border-gray-200/70 bg-white/80 hover:border-blue-200"
+                )}
+                onClick={() => handleVote(organs[currentSlide].id, null)}
+              >
+                <div
+                  className={cn(
+                    "h-2 w-full",
+                    selectedVotes[organs[currentSlide].id] === null ? "bg-blue-500" : "bg-gray-200"
+                  )}
+                />
+                <CardContent className="p-5 flex flex-col items-center">
+                  <div className="relative mb-4 mt-1">
+                    <div className="h-24 w-24 rounded-full overflow-hidden border-4 border-white shadow-md bg-gray-100 flex items-center justify-center">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-12 w-12 text-gray-400"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                        />
+                      </svg>
+                    </div>
+                    {selectedVotes[organs[currentSlide].id] === null && (
+                      <div className="absolute -right-1 -top-1 bg-white rounded-full p-0.5 shadow-md">
+                        <div className="bg-green-500 rounded-full p-1">
+                          <CheckCircle2 className="h-5 w-5 text-white" />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  <h3 className="font-bold text-lg text-gray-800 mb-1 text-center">Voto en Blanco</h3>
+                  <div className="bg-gray-50 text-gray-800 text-xs font-medium px-2.5 py-0.5 rounded-full mb-2">
+                    Opción oficial
+                  </div>
+                  <div className="bg-gray-50 rounded-lg p-3 w-full mb-3">
+                    <p className="text-sm text-gray-600 italic text-center">
+                      "El voto en blanco es una expresión democrática válida"
+                    </p>
+                  </div>
+
+                  <Button
+                    variant={selectedVotes[organs[currentSlide].id] === null ? "default" : "outline"}
+                    className={cn(
+                      "w-full mt-auto",
+                      selectedVotes[organs[currentSlide].id] === null
+                        ? "bg-blue-600 hover:bg-blue-700 text-white"
+                        : "border-blue-200 text-blue-700 hover:bg-blue-50"
+                    )}
+                  >
+                    {selectedVotes[organs[currentSlide].id] === null ? (
+                      <>
+                        <CheckCircle2 className="h-4 w-4 mr-2" /> Seleccionado
+                      </>
+                    ) : (
+                      "Seleccionar Voto en Blanco"
+                    )}
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="flex justify-between">
+              <Button
+                variant="outline"
+                onClick={handlePrev}
+                disabled={currentSlide === 0}
+                className="bg-white/70 border-gray-200"
+              >
+                <ChevronLeft size={18} className="mr-1" />
+                Anterior
+              </Button>
+
+              <Button
+                onClick={handleNext}
+                disabled={selectedVotes[organs[currentSlide].id] === undefined}
+                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-full shadow-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {currentSlide === organs.length - 1 ? "Finalizar votación" : "Siguiente"}
+                {currentSlide !== organs.length - 1 && <ChevronRight size={18} className="ml-1" />}
+              </Button>
+            </div>
+          </motion.div>
+        )}
+      </div>
+    </AuthenticatedLayout>
+  );
 }

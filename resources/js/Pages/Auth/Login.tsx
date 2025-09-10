@@ -1,153 +1,115 @@
-import Checkbox from '@/components/Checkbox';
-import InputError from '@/components/InputError';
-import InputLabel from '@/components/InputLabel';
-import PrimaryButton from '@/components/PrimaryButton';
-import TextInput from '@/components/TextInput';
-import GuestLayout from '@/Layouts/GuestLayout';
-import { Head, Link, useForm } from '@inertiajs/react';
-import { FormEventHandler, useState } from 'react';
-import { LockKeyhole, User } from 'lucide-react';
-import { GoogleReCaptchaProvider, GoogleReCaptcha } from 'react-google-recaptcha-v3';
+import InputError from "@/components/InputError";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import GuestLayout from "@/Layouts/GuestLayout";
+import { Head, Link, useForm } from "@inertiajs/react";
+import { ChangeEvent, FormEvent } from "react";
+import { LockIcon, UserIcon } from "lucide-react";
+import { motion } from "framer-motion";
 
-export default function Login({
-    status,
-    canResetPassword,
-}: {
+interface LoginProps {
     status?: string;
     canResetPassword: boolean;
-}) {
-    const { data, setData, post, processing, errors, reset } = useForm({
-        username: '',
-        password: '',
+}
+
+interface LoginFormData {
+    documento: string;
+    password: string;
+    remember: boolean;
+}
+
+export default function Login({ status, canResetPassword }: LoginProps) {
+    const { data, setData, post, processing, errors, reset } = useForm<LoginFormData>({
+        documento: "",
+        password: "",
         remember: false,
     });
 
-    const [recaptchaReady, setRecaptchaReady] = useState(false);
+    // Validar documento (solo números)
+    const handleDocumentChange = (e: ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value.replace(/\D/g, ''); // Elimina todo lo que no sea dígito
+        setData("documento", value);
+    };
 
-    const submit: FormEventHandler = (e) => {
+    // Validar contraseña (solo letras y números)
+    const handlePasswordChange = (e: ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value.replace(/[^A-Za-z0-9]/g, ''); // Elimina caracteres especiales
+        setData("password", value);
+    };
+
+    const submit = (e: FormEvent) => {
         e.preventDefault();
-        post(route('login'), {
-            onFinish: () => reset('password'),
+        post(route("login"), {
+            onFinish: () => reset("password"),
         });
     };
 
     return (
-        <GoogleReCaptchaProvider 
-    reCaptchaKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
-    language="es"
-    useRecaptchaNet={true}
-    useEnterprise={false}
-    scriptProps={{
-        async: true,
-        defer: true,
-        appendTo: 'body',
-        nonce: undefined
-    }}
->
         <GuestLayout>
-            <Head title="Iniciar Sesión | PROAULA" />
+            <Head title="Log in" />
 
-            <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
-                <div className="w-full max-w-md">
-                    <div className="bg-white px-8 py-10 rounded-lg shadow-lg">
-                        {/* Logo y Título */}
-                        <div className="text-center mb-8">
-                            <div className="flex justify-center mb-4">
-                                <div className="w-[130px] h-[130px] rounded-lg flex items-center justify-center">
-                                    <img src="proAula2.png" alt="" />
-                                </div>
-                            </div>
-                           
-                            <p className="text-sm text-gray-600">
-                                Sistema de Gestión a través del Ciclo PHVA
-                            </p>
-                        </div>
-
-                        {status && (
-                            <div className="mb-4 p-4 bg-green-50 border border-green-200 rounded-md">
-                                <p className="text-sm text-green-600">{status}</p>
-                            </div>
-                        )}
-
-                        <form onSubmit={submit} className="space-y-6">
-                            <div className="space-y-2">
-                                <InputLabel htmlFor="username" value="Usuario" />
-                                <div className="relative">
-                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <User className="h-5 w-5 text-gray-400" />
-                                    </div>
-                                    <TextInput
-                                        id="username"
-                                        type="text"
-                                        name="username"
-                                        value={data.username}
-                                        className="pl-10 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#C6C7F8] focus:ring focus:ring-[#C6C7F8] focus:ring-opacity-50"
-                                        autoComplete="username"
-                                        isFocused={true}
-                                        onChange={(e) => setData('username', e.target.value)}
-                                    />
-                                </div>
-                                <InputError message={errors.username} className="mt-1" />
-                            </div>
-
-                            <div className="space-y-2">
-                                <InputLabel htmlFor="password" value="Contraseña" />
-                                <div className="relative">
-                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <LockKeyhole className="h-5 w-5 text-gray-400" />
-                                    </div>
-                                    <TextInput
-                                        id="password"
-                                        type="password"
-                                        name="password"
-                                        value={data.password}
-                                        className="pl-10 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#C6C7F8] focus:ring focus:ring-[#C6C7F8] focus:ring-opacity-50"
-                                        autoComplete="current-password"
-                                        onChange={(e) => setData('password', e.target.value)}
-                                    />
-                                </div>
-                                <InputError message={errors.password} className="mt-1" />
-                            </div>
-                     
-
-                            <div className="flex items-center justify-between">
-                                <label className="flex items-center">
-                                    <Checkbox
-                                        name="remember"
-                                        checked={data.remember}
-                                        onChange={(e) => setData('remember', e.target.checked)}
-                                        className="rounded border-gray-300 text-[#C6C7F8] shadow-sm focus:border-[#C6C7F8] focus:ring focus:ring-[#C6C7F8] focus:ring-opacity-50"
-                                    />
-                                    <span className="ml-2 text-sm text-gray-600">
-                                        Recordar sesión
-                                    </span>
-                                </label>
-
-                                {canResetPassword && (
-                                    <Link
-                                        href={route('password.request')}
-                                        className="text-sm text-[#C6C7F8] hover:text-[#FCB3AD] transition-colors"
-                                    >
-                                        ¿Olvidaste tu contraseña?
-                                    </Link>
-                                )}
-                            </div>
-
-                            <PrimaryButton
-                                className="w-full justify-center bg-[#2A4365] hover:from-[#2A4365] hover:to-[#FCB3AD] transition-all duration-300"
-                                disabled={processing}
-                            >
-                                {processing ? 'Iniciando sesión...' : 'Iniciar Sesión'}
-                            </PrimaryButton>
-                        </form>
-                    </div>
-
-                    <div className="text-center mt-6 text-sm text-gray-600">
-                        {new Date().getFullYear()} PROAULA. Todos los derechos reservados.
-                    </div>
+            {status && (
+                <div className="mb-4 text-sm font-medium text-green-600">
+                    {status}
                 </div>
-            </div>
+            )}
+
+            <form
+                onSubmit={submit}
+                className="bg-white/30 backdrop-blur-sm p-5 rounded-lg border border-gray-200/50 shadow-sm"
+            >
+                <div className="space-y-3">
+                    {/* Campo Documento */}
+                    <div className="relative">
+                        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                            <UserIcon size={18} />
+                        </div>
+                        <Input
+                            id="documento"
+                            type="text"
+                            inputMode="numeric" // Teclado numérico en dispositivos móviles
+                            pattern="\d*"       // Validación HTML5
+                            placeholder="Ingrese su documento"
+                            className="pl-10 bg-white/60 border-gray-200 focus:border-gray-300 focus:ring-gray-300"
+                            value={data.documento}
+                            onChange={handleDocumentChange}
+                            maxLength={15}       // Longitud máxima sugerida
+                            required
+                        />
+                        <InputError message={errors.documento} />
+                    </div>
+
+                    {/* Campo Contraseña */}
+                    <div className="relative">
+                        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                            <LockIcon size={18} />
+                        </div>
+                        <Input
+                            id="password"
+                            type="password"
+                            placeholder="Ingrese su contraseña"
+                            className="pl-10 bg-white/60 border-gray-200 focus:border-gray-300 focus:ring-gray-300"
+                            value={data.password}
+                            onChange={handlePasswordChange}
+                            minLength={8}        // Longitud mínima recomendada
+                            pattern="[A-Za-z0-9]+" // Validación HTML5
+                            title="Solo letras y números permitidos"
+                            required
+                        />
+                        <InputError message={errors.password} />
+                    </div>
+
+                    <Button 
+                        type="submit" 
+                        disabled={processing}
+                        className="w-full bg-gradient-to-r from-blue-100 to-red-100 hover:from-blue-500/80
+                        hover:to-red-400/80 text-gray-700 hover:text-white font-medium py-2 rounded-md 
+                        transition-all duration-500 mt-2"
+                    >
+                        Iniciar Sesión
+                    </Button>
+                </div>
+            </form>
         </GuestLayout>
-        </GoogleReCaptchaProvider>
     );
 }

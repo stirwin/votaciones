@@ -23,5 +23,14 @@ class AppServiceProvider extends ServiceProvider
     {
         Inertia::setRootView('app');
         Vite::prefetch(concurrency: 3);
+        Inertia::share([
+            'auth' => function () {
+                $user = auth()->user();
+                return [
+                    'user'  => $user ? $user->only('id', 'first_name', 'last_name', 'documento') : null,
+                    'roles' => $user ? $user->getRoleNames()->toArray() : [],
+                ];
+            },
+        ]);
     }
 }
